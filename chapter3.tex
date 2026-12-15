@@ -101,3 +101,143 @@ $\Delta_i/\Delta x$ & Mean & Std. dev. & Mean & Std. dev. & Mean & Std. dev. & M
 How much resolution do the Lagrangian statistics require? We showed in Chapter~\ref{ch:discrepancy} (Section~\ref{sec:resolution}) that 40 cells per ZND induction length are necessary to obtain a cellular structure free of resolution artifacts in an irregular mixture. In the regular mixture considered here, the cell size itself is far less demanding. Figure~\ref{fig:lagrangian_convergence} shows the numerical soot foils in the 2D channel at the three resolutions. As can be seen, the cell size exhibits only negligible variation as the resolution increases from 20 to 80 cells per $\Delta_i$. The comparison with the measured cell size was made at 40 cells per $\Delta_i$, at which the mean computed cell width of 0.399~cm lies at the lower bound of the measured range of 0.40--0.50~cm (Section~\ref{sec:initiation}). Thus a resolution of 20 cells per $\Delta_i$ is sufficient to capture the global cellular pattern in this mixture.
 
 The statistics of the combustion scales, which are the subject of this chapter, are more demanding. Table~\ref{tab:lagrangian_convergence} lists the mean and standard deviation of the normalized scales at the three resolutions. The mean normalized induction time varies non-monotonically, from 0.72 at 20 cells per $\Delta_i$ to 0.91 at 40 and 0.87 at 80, but the change between 40 and 80 cells per $\Delta_i$ is below 5\%. Its standard deviation, in contrast, decreases monotonically, by $\approx 10\%$ between successive refinement levels. The induction lengths behave similarly. For both definitions, the mean normalized length changes from 2.20--2.22 at 20 cells per $\Delta_i$ to 2.91--2.93 at 40 and 2.83 at 80, i.e., it converges at 40 cells per $\Delta_i$, while the standard deviation continues to decrease with resolution. Note also that the standard deviations in the 2D case with 20 cells per $\Delta_i$ are comparable to those in the 3D case with 40 cells per $\Delta_i$, although, as will be shown below, the underlying ignition mechanisms differ physically. This shows that, although 20 cells per $\Delta_i$ suffice for global characteristics such as the cell size, they do not suffice to resolve the statistics of the combustion scales, whose mean values converge at 40 cells per $\Delta_i$. We note, however, that convergence was established in 2D only, and that the 3D statistics below are obtained at 40 cells per $\Delta_i$ without a finer 3D calculation to confirm them.\todo{If Lagrangian statistics are available for the 3D calculation with 20 cells per $\Delta_i$, add them to Table~\ref{tab:lagrangian_convergence}.}
+
+% ---------------------------------------------------------------------------------
+\section{Thermodynamic States Sampled by the Front}
+\label{sec:states}
+
+What range of thermodynamic states do the fluid parcels actually reach, and how does it differ between 2D and 3D? Before answering this question quantitatively, we briefly consider the structure of the front itself.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{figures/lagrangian/front_structure.png}
+\caption{Detonation front structure in the stoichiometric \ce{H2}/air mixture at 1~bar and 650~K (Case~3) in the 2D (a) and 3D (b) channels. Shown are the temperature field and the synthetic schlieren with the normalized heat release rate (HRR).}
+\label{fig:ch3_front}
+\end{figure}
+
+Figure~\ref{fig:ch3_front} shows the instantaneous detonation front in the 2D and 3D channels. In the 2D case (panel a), the front displays the characteristic cellular structure, with over- and under-driven regions, triple points, and pockets of compressed but unreacted gas, in agreement with previous studies of regular mixtures~\cite{meagher2023isolating,crane2023three}. The 3D front (panel b) exhibits the same canonical features, but it also contains multiple interacting triple points and pockets of cold fuel embedded within zones of hot, compressed, but still unburned mixture, which indicates more intricate transverse-wave dynamics. The corresponding numerical soot foils (Fig.~\ref{fig:dimensionality}a,b) show regular cells in both geometries, with a characteristic cell width of $\approx 0.4$~cm in both the 2D and the 3D channel, in agreement with the measured range of 0.40--0.50~cm. The 3D configuration, however, produces more elongated cells and pronounced transverse white bands, which are associated with collisions between wall-confined and out-of-plane transverse waves. Analogous behavior has been reported by Crane et al.~\cite{crane2023three,paknahad2024statistics} in 3D detonations of \ce{H2}/\ce{O2} mixtures doped with \ce{O3}.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.6\textwidth]{figures/lagrangian/jpdf_pressure_temperature.png}
+\caption{Joint PDF of temperature and pressure sampled by the Lagrangian tracer particles in the 2D (a) and 3D (b) channels for Case~3. Solid black line: primary shock adiabat; dashed and dotted black lines: secondary shock adiabats corresponding to primary shock speeds of $0.8\,D_{CJ}$ and $1.5\,D_{CJ}$, respectively; solid blue line: ZND solution. The green diamond marks the von Neumann state.}
+\label{fig:ch3_jpdf_PT}
+\end{figure}
+
+Figure~\ref{fig:ch3_jpdf_PT} shows the joint probability density function (PDF) of the pressure and temperature sampled by the tracer particles, which characterizes the distribution of the thermodynamic states attained in the detonation. It can be seen that in 2D (panel a) these states are concentrated in the vicinity of the primary shock adiabat, with peak values of $\approx 100$~bar and 4100~K. In contrast, the 3D detonation (panel b) accesses substantially more extreme conditions, with peak pressures and temperatures of 380~bar and 4750~K, respectively. Within a single cell cycle, 17.08\% of the tracer particles in 3D exceed a pressure of 100~bar, whereas in 2D only 0.001\% of the particles do so. The 3D distribution is also markedly broader and extends well beyond the secondary adiabats associated with $0.8\,D_{CJ}$ and $1.5\,D_{CJ}$: 38\% of the 3D joint PDF lies beyond the $1.5\,D_{CJ}$ adiabat, compared with 9\% in 2D.
+
+Thus the 3D detonation structure not only substantially enlarges the region of the thermodynamic state space sampled by the fluid parcels relative to 2D, but it also increases by orders of magnitude the fraction of parcels that experience extreme pressures and temperatures. Note that this is the case in the very mixture in which the computed cell size agrees with the measured one, and in which the cellular structure is regular. This raises the next question: by which pathways do the parcels reach these states, and how do these pathways affect their ignition?
+
+% ---------------------------------------------------------------------------------
+\section{Thermodynamic Pathways and the Role of Transverse Waves}
+\label{sec:pathways}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{figures/lagrangian/trajectories_2D.png}
+\caption{Time evolution of the temperature (a), pressure (b), and HRR normalized by its peak value (c) along sample particle trajectories in the 2D channel for Case~3. Solid lines: parcels traversing the under-driven parts of the front; dashed lines: parcels traversing the over-driven parts of the front; black line: ZND solution.}
+\label{fig:ch3_traj2D}
+\end{figure}
+
+Figure~\ref{fig:ch3_traj2D} shows the time evolution of a representative set of trajectories in the 2D channel. Solid lines correspond to parcels that traverse the weak, under-driven parts of the front, while dashed lines correspond to parcels that traverse its strong, over-driven parts. As can be seen, nearly all of the under-driven parcels reach their maximum HRR significantly later than the parcel in the ZND solution, even though one of them reaches a peak pressure of 100~bar (panel b). All of the trajectories shown undergo an interaction with a secondary shock either before or during ignition, and those that encounter a transverse shock during ignition exhibit a double-peaked HRR (panel c). A similar double-peaked HRR has previously been reported in ZND solutions for premixed hydrocarbon detonations~\cite{colbycomparative}. In contrast, the over-driven parcels ignite substantially earlier than the ZND parcel, and they do not interact with any secondary shock before ignition; such interactions occur only in the vicinity of the CJ equilibrium state. These trajectories thus suggest that secondary shocks and transverse waves can constitute a dominant ignition mechanism, in particular for the parcels that pass through the weakly shocked parts of the front.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{figures/lagrangian/trajectories_3D.png}
+\caption{Same as Fig.~\ref{fig:ch3_traj2D}, but for sample particle trajectories in the 3D channel.}
+\label{fig:ch3_traj3D}
+\end{figure}
+
+Figure~\ref{fig:ch3_traj3D} shows the same quantities along sample trajectories in the 3D channel. In contrast to 2D, the peak pressure and temperature attained by a parcel exceed 350~bar and 4500~K, respectively, and unlike in 2D, the over-driven parcel also interacts with a weak transverse shock. Furthermore, following an interaction with a strong transverse wave, the HRR of some parcels rises almost immediately and is then followed by an endothermic zone, a behavior that is largely absent in the 2D trajectories. Complex shock interactions in 3D thus give rise to thermodynamic pathways that do not exist in 2D, even though, as will be shown in Section~\ref{sec:induction}, the mean induction time and length are only weakly affected by dimensionality.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.6\textwidth]{figures/lagrangian/jpdf_tauW.png}
+\caption{Joint PDF of the time of the first transverse-wave encounter normalized by the ZND induction time, $\tau_W/\tau_{i,ZND}$, and the instantaneous speed of the leading shock, $D/D_{CJ}$, for the tracer particles in the 2D (a) and 3D (b) channels for Case~3.}
+\label{fig:ch3_tauW}
+\end{figure}
+
+How general is this picture, i.e., how many parcels interact with transverse waves before they ignite? Figure~\ref{fig:ch3_tauW} shows the joint PDF of $\tau_W/\tau_{i,ZND}$ and $D/D_{CJ}$ (cf.\ Section~\ref{sec:lagrangian_method}). In 2D (panel a), $\tau_W/\tau_{i,ZND}$ is distributed over approximately 0.01 to 5, with a slight bias toward under-driven conditions, $D/D_{CJ} < 1$. In contrast, in 3D (panel b) the joint PDF spans a wider range of both under- and over-driven shock states, $0.5 \le D/D_{CJ} \le 1.6$, and it is concentrated more strongly at $\tau_W/\tau_{i,ZND} < 1$, i.e., the encounters with secondary shocks tend to occur earlier relative to the ZND induction time. Quantitatively, only 35.56\% of the trajectories in 2D satisfy $\tau_W < \tau_{i,ZND}$, while in 3D this fraction increases to 75.16\%. Correspondingly, the mean value of $\tau_W/\tau_{i,ZND}$ is 70\% lower in 3D than in 2D (0.52 vs.\ 1.72), and its standard deviation is 38\% lower (0.72 vs.\ 1.16; Table~\ref{tab:ch3_stats}).
+
+This shows that transverse waves affect the ignition of the majority of the parcels in 3D, but of only about one-third of them in 2D, so that secondary compression becomes the predominant ignition mechanism for the under-driven parcels in 3D. What, then, are the consequences for the induction time and length, which are the scales that a ZND-based description is meant to predict?
+
+% ---------------------------------------------------------------------------------
+\section{Statistics of Induction Time and Length}
+\label{sec:induction}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.6\textwidth]{figures/lagrangian/jpdf_tau_i.png}
+\caption{Joint PDF of the normalized induction time, $\tau_i/\tau_{i,ZND}$, and the instantaneous speed of the leading shock, $D/D_{CJ}$, for the tracer particles in the 2D (a) and 3D (b) channels for Case~3. The cyan line shows the steady ZND prediction.}
+\label{fig:ch3_tau_i}
+\end{figure}
+
+Figure~\ref{fig:ch3_tau_i} shows the joint PDF of the normalized induction time and the local front speed. It can be seen that the induction times deviate systematically from the ZND prediction in all regimes. In 2D (panel a), the parcels crossing the front at near-CJ speeds, $0.95 < D/D_{CJ} < 1.05$, produce PDF modes near the ZND line, while the over-driven segments of the front, $D/D_{CJ} > 1.1$, produce tight clusters at $\tau_i/\tau_{i,ZND} \approx 0.3$--0.5, which reflect the extreme post-shock states behind the Mach stems. The 3D distribution (panel b) is markedly broader, with heavier tails that extend to $\tau_i/\tau_{i,ZND} < 0.1$. This reflects the enhanced transverse-wave interactions discussed above, which rescue the under-driven parcels ($D/D_{CJ} < 0.9$) and amplify the over-driven extremes. Quantitatively, 68\% of the parcels in 3D and 62\% in 2D ignite faster than their corresponding ZND prediction, and the standard deviation of $\tau_i/\tau_{i,ZND}$ is 16\% larger in 3D (0.73 vs.\ 0.63). The mean induction time, $\langle \tau_i/\tau_{i,ZND} \rangle = 0.91$ in 2D and 0.87 in 3D, is thus 9\% and 13\% shorter than the ZND value, respectively, and 4\% shorter in 3D than in 2D. Multi-dimensional effects are thus the dominant source of the variability of the induction time.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.6\textwidth]{figures/lagrangian/jpdf_l_disp.png}
+\caption{Joint PDF of the normalized displacement-based induction length, $l_{i,disp}/\Delta_{i,ZND}$, and the instantaneous speed of the leading shock, $D/D_{CJ}$, for the tracer particles in the 2D (a) and 3D (b) channels for Case~3. The cyan line shows the steady ZND prediction.}
+\label{fig:ch3_l_disp}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{figures/lagrangian/jpdf_l_dist.png}
+\caption{Same as Fig.~\ref{fig:ch3_l_disp}, but for the path-length-based induction length, $l_{i,dist}/\Delta_{i,ZND}$.}
+\label{fig:ch3_l_dist}
+\end{figure}
+
+How do these induction times translate into induction lengths? Figure~\ref{fig:ch3_l_disp} shows the joint PDF of the displacement-based induction length and the local front speed. In contrast to the induction time, the induction length exceeds the ZND prediction: the PDF modes are larger than $\Delta_{i,ZND}$ by factors of $\approx 1.5$--3.0, with maxima at intermediate overdrives, $0.9 < D/D_{CJ} < 1.3$, where the delays caused by transverse waves are predominant. The 3D distribution is moderately broader than the 2D one. The path-length-based induction length (Fig.~\ref{fig:ch3_l_dist}) shows the same trends. At lower overdrives, $0.9 < D/D_{CJ} < 1.2$, its distribution widens, reflecting the increased influence of transverse waves, and it is noticeably broader in 3D (panel b) than in 2D (panel a), while at higher overdrives both distributions converge toward the ZND prediction.
+
+\begin{table}[!ht]
+\centering
+\caption{Mean and standard deviation of the normalized induction time, time of the first transverse-wave encounter, and displacement- and path-based induction lengths in the 2D and 3D channels for Case~3 at 40 cells per $\Delta_i$.}
+\label{tab:ch3_stats}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{c cc cc cc cc}
+\hline
+& \multicolumn{2}{c}{$\tau_i/\tau_{i,ZND}$} & \multicolumn{2}{c}{$\tau_W/\tau_{i,ZND}$} & \multicolumn{2}{c}{$l_{i,disp}/\Delta_{i,ZND}$} & \multicolumn{2}{c}{$l_{i,dist}/\Delta_{i,ZND}$} \\
+\cline{2-3} \cline{4-5} \cline{6-7} \cline{8-9}
+Case & Mean & Std. dev. & Mean & Std. dev. & Mean & Std. dev. & Mean & Std. dev. \\
+\hline
+2D & 0.91 & 0.63 & 1.72 & 1.16 & 2.91 & 1.75 & 2.93 & 1.77 \\
+3D & 0.87 & 0.73 & 0.52 & 0.72 & 2.64 & 1.95 & 2.67 & 1.96 \\
+\hline
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:ch3_stats} summarizes the population statistics of all four Lagrangian measures. Two immediate observations can be made. First, both measures of the induction length exceed the ZND value by a factor of 2.6--2.9 on average, in 2D as well as in 3D, despite the shorter induction times. The standard deviations of the lengths are $\approx 11\%$ larger in 3D ($\approx 1.95$ vs.\ $\approx 1.76$), i.e., the spatial scales are less sensitive to dimensionality than the temporal ones, whose standard deviation increases by 16\%. Second, the displacement-based and path-based lengths are nearly identical, with means of 2.91 and 2.93 in 2D and 2.64 and 2.67 in 3D. Since $l_{i,dist} \ge l_{i,disp}$ with equality only for a straight trajectory (Section~\ref{sec:lagrangian_method}), this shows that the trajectories remain nearly rectilinear over most of the induction period.
+
+This leads to an apparent paradox. On one hand, most parcels ignite sooner than the ZND parcel. On the other, they travel 2.6--2.9 times farther than the ZND induction length before they do so, and since their trajectories are nearly straight, this excess length is not a consequence of the curvature of the trajectories. The present data do not by themselves identify its origin, and we leave this question open. In summary, these observations show that the ZND solution describes neither the induction time nor the induction length of the parcels in this detonation: the majority of the parcels ignite faster than predicted, and their mean induction length exceeds the ZND value by a factor of 2.6--2.9.
+
+% ---------------------------------------------------------------------------------
+\section{Combustion Scales over the Cell Cycle}
+\label{sec:cell_cycle}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.6\textwidth]{figures/lagrangian/cell_cycle.png}
+\caption{Variation of the normalized speed of the leading shock, $D/D_{CJ}$ (a, c), and of the ratio of the particle induction time to the constant-pressure ignition time of its primary post-shock state, $\tau_i/\tau_{i,CP}$ (b, d), along the detonation cell cycle for Case~3 in the 2D (a, b) and 3D (c, d) channels. Here, $x/\sigma$ is the position within the cell normalized by the cell length $\sigma$.}
+\label{fig:ch3_cell_cycle}
+\end{figure}
+
+How are these scales distributed over the cell cycle, and does the 3D structure change where fast ignition occurs? Figure~\ref{fig:ch3_cell_cycle} shows the speed of the leading shock and the ratio of the induction time to the constant-pressure ignition time of the primary post-shock state, $\tau_i/\tau_{i,CP}$, along the cell cycle. Here, $\sigma \approx 0.39$~cm is the cell length, which should not be confused with the standard deviations used elsewhere in this thesis. In both 2D and 3D, the leading shock reaches its peak overdrive, $D/D_{CJ} > 1.3$, in the vicinity of the cell apex ($x/\sigma \approx 1.0$; panels a, c), where ignition is markedly accelerated, with $\tau_i/\tau_{i,CP} < 0.5$ (panels b, d). As the shock subsequently decays to sub-CJ speeds in the cell valley, ignition is correspondingly delayed, with $\tau_i/\tau_{i,CP} > 1.5$, which is consistent with the PDF modes concentrated at $D/D_{CJ} < 0.9$ in Fig.~\ref{fig:ch3_tau_i}.
+
+The 3D configuration, however, behaves in a fundamentally different way. Regions of rapid ignition, $\tau_i/\tau_{i,CP} < 0.5$, occupy 36\% of the cell cycle in 3D, compared with only 23\% in 2D, and they are distributed in a fragmented manner across the cell, at $x/\sigma = 0.2$, 0.4, and 0.7. Notably, such fast-ignition events are observed even behind locally under-driven shocks, which provides direct evidence of the interaction of the parcels with out-of-plane transverse waves. This interpretation is consistent with the low mean value $\langle \tau_W/\tau_{i,ZND} \rangle = 0.52$ (Table~\ref{tab:ch3_stats}) and with the 75.16\% of the 3D trajectories that encounter a transverse wave before $\tau_{i,ZND}$ (Section~\ref{sec:pathways}). This shows that in 3D, ignition becomes effectively decoupled from the instantaneous strength of the leading shock, which accounts for the 4\% shorter mean induction time and the 16\% broader distribution of induction times in 3D relative to 2D.\todo{The paper also attributes ``systematically longer geometric cell scales in 3D'' to this decoupling, but Table~\ref{tab:ch3_stats} shows shorter mean induction lengths in 3D (2.64--2.67 vs.\ 2.91--2.93) with larger standard deviations; this clause is omitted pending confirmation of what was meant.}
+
+% ---------------------------------------------------------------------------------
+\section{Summary}
+\label{sec:ch3_summary}
+
+We now answer the four questions posed in Section~\ref{sec:ch3_intro}.
+
+\textit{Q3.1.} The fluid parcels sample a broad region of the thermodynamic state space, far larger in 3D than in 2D. In 2D, the states remain close to the primary shock adiabat, with peak values of $\approx 100$~bar and 4100~K, while in 3D they reach 380~bar and 4750~K, 38\% of the joint PDF lies beyond the $1.5\,D_{CJ}$ adiabat (vs.\ 9\% in 2D), and 17.08\% of the parcels exceed 100~bar (vs.\ 0.001\% in 2D) (Section~\ref{sec:states}).
+
+\textit{Q3.2.} Over-driven parcels ignite before any secondary interaction, while under-driven parcels are ignited predominantly by secondary compression from transverse waves. In 3D, 75.16\% of the trajectories encounter a transverse wave before $\tau_{i,ZND}$, compared with 35.56\% in 2D, and 3D shock interactions open pathways absent in 2D, with peak pressures above 350~bar (Section~\ref{sec:pathways}).
+
+\textit{Q3.3.} The ZND solution describes neither scale. Of the parcels, 62\% (2D) and 68\% (3D) ignite faster than predicted, with mean induction times 9\% and 13\% below the ZND value, while the mean induction lengths exceed $\Delta_{i,ZND}$ by a factor of 2.6--2.9 along nearly straight trajectories (Section~\ref{sec:induction}). Over the cell cycle, ignition is accelerated near the cell apex ($\tau_i/\tau_{i,CP} < 0.5$) and delayed in the cell valley ($\tau_i/\tau_{i,CP} > 1.5$) (Section~\ref{sec:cell_cycle}).
+
+\textit{Q3.4.} The 3D structure broadens the distributions rather than shifting their means: the mean induction time is only 4\% shorter than in 2D and the mean induction lengths remain 2.6--2.9 times the ZND value, while the standard deviation of the induction time grows by 16\%, fast-ignition regions grow from 23\% to 36\% of the cell cycle and fragment across it, and ignition decouples from the instantaneous strength of the leading shock (Sections~\ref{sec:induction} and~\ref{sec:cell_cycle}). Note, however, that this conclusion rests on 3D statistics at a single resolution (Section~\ref{sec:lagrangian_setup}).
+
+These answers settle the question with which Chapter~\ref{ch:discrepancy} closed. Even in the case in which the computed cell size agrees with the measured one, the ignition of the fluid parcels is not described by the von Neumann state and the ZND solution: the parcels ignite over a broad range of times and distances, and in 3D 38\% of the sampled states lie beyond the secondary adiabat of a $1.5\,D_{CJ}$ shock. Thus the chemical model is exercised over a broad region of the thermochemical state space, and its accuracy must be judged over that entire region rather than at the von Neumann state alone. This leaves one central question open: how well are the rates that control ignition, in particular the competition between \ce{H + O2 = O + OH} and \ce{H + O2 (+M) = HO2 (+M)} identified in Chapter~\ref{ch:discrepancy}, known at these pressures and temperatures? We take up this question in Chapter~4. We emphasize also that the present analysis considers a single, regular, low-$\epsilon$ mixture, so that whether the high-$\epsilon$ mixtures of Chapter~\ref{ch:discrepancy} sample the state space in the same way remains untested.
