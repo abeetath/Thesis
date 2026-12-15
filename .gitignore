@@ -13,3 +13,13 @@
 *.lot
 thesis.pdf
 .DS_Store
+
+# Local working material: kept on this Mac and Google Drive, never sent to GitHub/Overleaf
+CLAUDE.md
+sync_to_drive.sh
+source/
+style_references/
+ch1/
+*.pptx
+*.xlsx
+~$*
