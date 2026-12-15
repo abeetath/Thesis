@@ -1,0 +1,53 @@
+% !TeX root = thesis.tex
+\documentclass[12pt,oneside,final]{book}
+\input{preamble}   % all packages are loaded in preamble.tex
+
+% Following macros should be updated
+\newcommand{\mytitle}{Title of Dissertation in Upper and Lower Case Letters}
+\newcommand{\myname}{Waseet Kazmi}
+\newcommand{\myyear}{2023}
+\newcommand{\majoradvisor}{Major Advisor}
+\newcommand{\associateone}{Associate Advisor 1}
+\newcommand{\associatetwo}{Associate Advisor 2}
+\newcommand{\degreeone}{B.S.\ Computer Science and Mathematics, Hofstra University, 2017}
+\newcommand{\degreeoneshort}{B.S.}
+\newcommand{\degreetwo}{M.S.\ Mathematics, University of Connecticut, 2019}
+\newcommand{\degreetwoshort}{M.S.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+\frontmatter
+\doublespacing
+\pagestyle{plain}
+\input{frontmatter}
+\newpage
+
+\renewcommand{\contentsname}{Table of Contents}
+\pdfbookmark{\contentsname}{pdftoc}
+\singlespacing
+\tableofcontents
+\newpage
+
+\mainmatter
+\doublespacing
+\pagestyle{myfancy}
+\addtocontents{toc}{\protect\renewcommand{\protect\cftchappresnum}{\chaptername\space}
+\protect\settowidth{\protect\cftchapnumwidth}{\bfseries\protect\cftchappresnum\hspace{1.3em}}}
+
+% input chapters
+\input{introduction}
+\input{chapter2}
+\input{chapter3}
+
+\appendix
+\doublespacing
+\addtocontents{toc}{\protect\renewcommand{\protect\cftchappresnum}{\appendixname\space}
+\protect\settowidth{\protect\cftchapnumwidth}{\bfseries\protect\cftchappresnum\hspace{1.3em}}}
+
+\input{appendix}
+
+\backmatter
+\singlespacing
+% \nocite{*} removed: with the master references.bib it would print all ~1000 entries.
+\printbibliography[heading=bibintoc,title=\bibname]
+\end{document}

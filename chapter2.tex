@@ -1,0 +1,672 @@
+\chapter{The Cell-Size Discrepancy and Its Diagnosis}
+\label{ch:discrepancy}
+
+\todo{Opening footnote stating that this chapter draws on the review paper (Poludnenko, Dammati, Ghosh) and the author's contribution to it, in the wording required by the graduate school and the publisher; to be confirmed with the advisor.}
+
+\section{Motivation and Questions}
+\label{sec:ch2_intro}
+
+Modern simulations of detonations based on state-of-the-art multi-step chemical kinetics are not always wrong. In \ce{H2}/air at reduced upstream pressure, the computed detonation cell size has been found to agree with the measured one, for instance to within 9\% at 0.40~bar~\cite{meagher2023isolating}, and similar agreement has been reported in other low-pressure hydrogen mixtures~\cite{taylor2013numerical,crane2019isolating,chavez2024characterization}. At atmospheric pressure, the same agreement has been obtained in preheated mixtures, with a ratio of the computed to the measured cell size of 1.11 at 650~K~\cite{smirnov2024modelling}. At the same time, at atmospheric pressure and near-ambient temperature, which are the conditions most relevant for practical applications, the computed cells are consistently smaller than the measured ones. The same ratio is 0.25--0.33 in the calculations of Taylor et al.~\cite{taylor2013numerical}, 0.17 in those of Smirnov et al.~\cite{smirnov2024modelling}, and 0.29--0.61 in those of Huang et al.~\cite{huang2025chemical}, which were performed with different codes and chemical mechanisms.
+
+This presents a paradox. On one hand, these calculations are based on the same class of physicochemical models, which reproduce the detonation structure at low pressure or with preheating. On the other, the same models fail under atmospheric conditions, by up to a factor of $\approx 6$. What can be the source of such pronounced disagreement? Is it a numerical artifact, which appears only in the more demanding mixtures, or a deficiency of the physicochemical model? And which parameter, if any, organizes where the simulations succeed and where they fail? The studies cited above cannot answer these questions, since each of them considered one or a few mixtures with its own code, mechanism, and setup. Answering them requires a single, consistent set of simulations over a wide range of mixtures and conditions, in which each candidate cause is tested in isolation.
+
+In order to provide such a set, we proceed in three steps. First, we use two-dimensional simulations with single-step kinetics, in which the effective activation energy $\epsilon$ and the adiabatic index $\gamma$ (Chapter~1) can be varied independently while the ZND induction length $\Delta_i$ is held fixed, to establish how each of them controls the cell size and regularity. Second, we compare the computed and measured cell sizes in eleven hydrogen mixtures spanning a wide range of $\epsilon$, after a critical assessment of the experimental data and their uncertainty. Third, we consider the candidate causes of the disagreement one at a time, namely the numerical resolution, the initiation procedure, the domain length and width, the dimensionality, the wall losses, the vibrational non-equilibrium, and the choice of the chemical mechanism, and for each of them we establish a bound on how much of the discrepancy it can account for. More specifically, this chapter answers four questions:
+\begin{enumerate}[label=Q2.\arabic*., leftmargin=*]
+\item How do $\epsilon$ and $\gamma$ separately control cell size and regularity when the induction length is held fixed?
+\item How does the ratio of computed to measured cell size vary with $\epsilon$ across \ce{H2} mixtures, given the uncertainty of the measurements?
+\item Can resolution, initiation, domain size, or dimensionality account for the discrepancy?
+\item Can wall losses, vibrational non-equilibrium, or the choice of mechanism account for it?
+\end{enumerate}
+
+The chapter is organized as follows. Section~\ref{sec:governing_parameters} presents the single-step survey. Section~\ref{sec:mixture_selection} introduces the eleven mixtures, their thermochemical state, and the experimental data with which they are compared. Section~\ref{sec:discrepancy_epsilon} presents the discrepancy as a function of $\epsilon$, together with the sensitivity analysis of the induction length. Sections~\ref{sec:diagnosis_numerical} and~\ref{sec:diagnosis_physical} carry out the differential diagnosis, and Section~\ref{sec:ch2_summary} answers the four questions posed above.\todo{A section on the numerical method and setup (\texttt{Athena-RFX}, FFCM1, channel configuration, numerical soot foils, and the cell-size measurement procedure) is planned between Sections~\ref{sec:ch2_intro} and~\ref{sec:governing_parameters} but not yet written.}
+
+\section{The Governing Parameters: Effective Activation Energy and Gas Compressibility}
+\label{sec:governing_parameters}
+
+The cellular structure of a premixed detonation reflects the competition between gas-dynamic instability and chemical sensitivity at the leading shock front. Two non-dimensional parameters govern this competition. The first is the ratio of specific heats, or adiabatic index $\gamma$, which sets the compressibility of the post-shock gas and determines the strength of the acoustic coupling between the reaction zone and the shock. The second is the non-dimensional effective activation energy $\epsilon$, which quantifies the temperature sensitivity of the chemical induction process and controls how strongly the ignition delay responds to the thermodynamic fluctuations imposed by an oscillating, multi-dimensional shock front. Together, these parameters determine whether a detonation sustains a regular, periodic cellular structure or instead exhibits irregular, multiscale dynamics characterized by episodes of local quasi-failure and transverse-shock-driven reignition.
+
+Because thermochemical properties are inherently coupled in real mixtures, isolating the individual contributions of $\epsilon$ and $\gamma$ is not straightforward experimentally: any change in mixture composition simultaneously alters both parameters along with other thermodynamic properties. To decouple these effects, a systematic parametric survey was performed using two-dimensional numerical simulations with single-step Arrhenius kinetics in the \texttt{Athena-RFX} solver. In this framework, the chemical source term takes the form
+%
+\begin{equation}
+\dot{\omega} = A \rho Y \exp\!\left(-\frac{E_a}{RT}\right),
+\label{eq:arrhenius}
+\end{equation}
+%
+where $A$ is the pre-exponential factor, $E_a$ is the activation energy, and $Y$ is the reactant mass fraction. The effective activation energy is then defined as
+%
+\begin{equation}
+\epsilon = \frac{E_a}{RT_{VN}},
+\label{eq:epsilon}
+\end{equation}
+%
+where $T_{VN}$ is the von Neumann temperature immediately behind the leading shock. This definition captures the sensitivity of the reaction rate to post-shock temperature: a mixture with high $\epsilon$ is one in which small perturbations in $T_{VN}$ --- arising from the natural oscillation of the leading shock between overdriven and underdriven states across the cell cycle --- produce large fractional changes in the local ignition delay. The consequence is a highly sensitive, difficult-to-sustain coupling between the shock and reaction zone, which destabilizes the cellular structure and promotes the formation of strong transverse waves, unburned-gas pockets, and sub-cellular fine structure. Conversely, a low-$\epsilon$ mixture sustains a more robust coupling, producing regular, periodic cellular patterns with a well-defined characteristic scale.
+
+The survey spans $\gamma = 1.1$--$1.4$ and $\epsilon = 4$--$14$, with $\gamma$ ranging from values representative of highly compressible mixtures such as \ce{H2/O2/CO2} to weakly compressible Ar-diluted systems, and $\epsilon$ spanning from the regular behavior of \ce{H2/O2/O3} mixtures at low pressure up to the highly irregular dynamics of rich \ce{H2}/air at atmospheric conditions. Crucially, the ZND induction length $\Delta_i$ is held fixed across all cases by appropriate adjustment of the pre-exponential factor $A$ for each $(\gamma, \epsilon)$ combination, as summarized in Table~\ref{tab:parameters-summary}. This constraint ensures that any observed changes in cellular structure are unambiguously attributable to variations in $\epsilon$ and $\gamma$ rather than to changes in the absolute length scale of the induction zone. All simulations are performed in a rectangular two-dimensional channel in the laboratory frame, initialized with a sinusoidally perturbed ZND profile, with adiabatic slip walls in the transverse directions and the right boundary held at the Chapman--Jouguet (CJ) state.
+
+The ZND induction length $\Delta_i$ and thermal width $\Delta_r$ are computed from steady-state ZND calculations. The induction length $\Delta_i$ is defined as the distance from the leading shock to the location of peak heat release rate, representing the spatial extent of the chemically inert induction zone. The thermal width $\Delta_e$ is defined as the distance between the spatial locations at which the heat release rate reaches 50\% of its peak value on either side of the ignition point, characterizing the width of the exothermic reaction zone. 
+
+All simulations are performed in a square two-dimensional channel of length $L_x = L_y = 4$~cm in the laboratory frame. Fresh premixed reactants enter at $P = 1$~atm and $T_0 = 293$~K, while the downstream boundary is maintained at the Chapman--Jouguet (CJ) state. Adiabatic, slip boundary conditions are applied at the transverse walls. The flow field is initialized using a sinusoidally perturbed one-dimensional ZND solution. The grid resolution $\Delta x$ is set to $\Delta_i / 40$ in all cases, ensuring a minimum of 40 cells per ZND induction length and at least 5 cells per thermal width $\Delta_r$, as listed in Table~\ref{tab:parameters-summary}. For cases with large $\epsilon$, where $\Delta_r$ contracts significantly relative to $\Delta_i$, the resolution is increased accordingly to maintain the minimum 5-cell criterion for $\Delta_r$; the $\epsilon = 14$ case for $\gamma = 1.1$ is resolved at 75 cells per $\Delta_i$ for this reason. Each simulation is advanced until the mean front speed remains within 1\% of $D_{CJ}$ and a statistically stationary cellular structure is established.
+
+\begin{table}[!ht]
+\centering
+\caption{Summary of simulation parameters for the single-step parametric survey.}
+\label{tab:parameters-summary}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{r r r r r r r r}
+\hline
+\multicolumn{8}{c}{$\gamma = 1.1\,,\quad Q/RT_0 = 75.007$} \\
+\hline
+$\epsilon$ & $E_a$ & $A$ & $\Delta_i$~(cm) & $\Delta_e$~(cm) & $\Delta x$~(cm) & $\Delta_i/\Delta x$ & $\Delta_e/\Delta x$ \\
+\hline
+4  & 10.085  & $9.27\times10^{8}$  & $2.14\times10^{-2}$ & $7.87\times10^{-2}$ & $5.35\times10^{-4}$ & 40.0 & 147.0 \\
+6  & 15.128  & $5.55\times10^{9}$  & $2.14\times10^{-2}$ & $3.91\times10^{-2}$ & $5.35\times10^{-4}$ & 40.0 & 73.1  \\
+8  & 20.170  & $2.65\times10^{10}$ & $2.14\times10^{-2}$ & $1.96\times10^{-2}$ & $5.35\times10^{-4}$ & 40.0 & 36.6  \\
+10 & 25.213  & $1.25\times10^{11}$ & $2.14\times10^{-2}$ & $9.45\times10^{-3}$ & $5.35\times10^{-4}$ & 40.0 & 17.7  \\
+12 & 30.255  & $6.33\times10^{11}$ & $2.14\times10^{-2}$ & $3.92\times10^{-3}$ & $5.35\times10^{-4}$ & 40.0 & 7.32  \\
+14 & 35.297  & $3.47\times10^{12}$ & $2.14\times10^{-2}$ & $1.43\times10^{-3}$ & $2.86\times10^{-4}$ & 75.0 & 5.0   \\
+\hline
+\multicolumn{8}{c}{$\gamma = 1.2\,,\quad Q/RT_0 = 35.579$} \\
+\hline
+4  & 15.080 & $2.56\times10^{9}$  & $2.14\times10^{-2}$ & $7.81\times10^{-2}$ & $5.36\times10^{-4}$ & 40.0 & 146.0 \\
+6  & 22.600 & $1.89\times10^{10}$ & $2.14\times10^{-2}$ & $4.10\times10^{-2}$ & $5.35\times10^{-4}$ & 40.0 & 76.6  \\
+8  & 30.130 & $1.05\times10^{11}$ & $2.14\times10^{-2}$ & $2.25\times10^{-2}$ & $5.35\times10^{-4}$ & 40.0 & 42.1  \\
+10 & 37.650 & $5.44\times10^{11}$ & $2.14\times10^{-2}$ & $1.22\times10^{-2}$ & $5.35\times10^{-4}$ & 40.0 & 22.7  \\
+12 & 45.170 & $2.87\times10^{12}$ & $2.14\times10^{-2}$ & $6.05\times10^{-3}$ & $5.35\times10^{-4}$ & 40.0 & 11.3  \\
+14 & 52.690 & $1.59\times10^{13}$ & $2.15\times10^{-2}$ & $2.84\times10^{-3}$ & $5.35\times10^{-4}$ & 40.0 & 5.3   \\
+\hline
+\multicolumn{8}{c}{$\gamma = 1.33\,,\quad Q/RT_0 = 20.197$} \\
+\hline
+4  & 20.203 & $4.61\times10^{9}$  & $2.14\times10^{-2}$ & $9.30\times10^{-2}$ & $5.35\times10^{-4}$ & 40.0 & 173.7 \\
+6  & 30.303 & $4.49\times10^{10}$ & $2.14\times10^{-2}$ & $5.15\times10^{-2}$ & $5.36\times10^{-4}$ & 40.0 & 96.1  \\
+8  & 40.404 & $2.97\times10^{11}$ & $2.15\times10^{-2}$ & $3.05\times10^{-2}$ & $5.37\times10^{-4}$ & 40.0 & 56.9  \\
+10 & 50.505 & $1.75\times10^{12}$ & $2.14\times10^{-2}$ & $1.86\times10^{-2}$ & $5.37\times10^{-4}$ & 40.0 & 34.7  \\
+12 & 60.606 & $9.99\times10^{12}$ & $2.14\times10^{-2}$ & $1.12\times10^{-2}$ & $5.38\times10^{-4}$ & 40.0 & 20.8  \\
+14 & 70.707 & $5.74\times10^{13}$ & $2.15\times10^{-2}$ & $6.47\times10^{-3}$ & $5.38\times10^{-4}$ & 40.0 & 12.0  \\
+\hline
+\multicolumn{8}{c}{$\gamma = 1.4\,,\quad Q/RT_0 = 16.107$} \\
+\hline
+4  & 22.460 & $5.02\times10^{9}$  & $2.15\times10^{-2}$ & $1.13\times10^{-1}$ & $5.37\times10^{-4}$ & 40.0 & 210.0 \\
+6  & 33.690 & $5.92\times10^{10}$ & $2.15\times10^{-2}$ & $5.59\times10^{-2}$ & $5.37\times10^{-4}$ & 40.0 & 104.0 \\
+8  & 44.920 & $4.30\times10^{11}$ & $2.15\times10^{-2}$ & $3.61\times10^{-2}$ & $5.37\times10^{-4}$ & 40.0 & 67.4  \\
+10 & 56.150 & $2.71\times10^{12}$ & $2.15\times10^{-2}$ & $2.28\times10^{-2}$ & $5.37\times10^{-4}$ & 40.0 & 42.4  \\
+12 & 67.380 & $1.62\times10^{13}$ & $2.15\times10^{-2}$ & $1.49\times10^{-2}$ & $5.37\times10^{-4}$ & 40.0 & 27.7  \\
+14 & 78.610 & $9.60\times10^{13}$ & $2.15\times10^{-2}$ & $9.44\times10^{-3}$ & $5.37\times10^{-4}$ & 40.0 & 17.6  \\
+\hline
+\end{tabular}}
+\end{table}
+
+
+
+
+The results of this survey reveal two distinct and asymmetric roles for $\epsilon$ and $\gamma$ in controlling cellular structure. The effect of $\epsilon$ is monotonic and dominant: across all values of $\gamma$ tested, increasing $\epsilon$ from 4 to 12 produces progressively smaller and more irregular cells, with the transition from regular to irregular behavior occurring in the range $\epsilon \approx 6$--$8$ regardless of $\gamma$ (Figs.~\ref{fig:soot_foils_g11}--\ref{fig:soot_foils_g14}). Quantitatively, the mean cell size decreases from $\approx 0.64$--0.90~cm at $\epsilon = 4$ to $\approx 0.03$--0.14~cm at $\epsilon = 14$ (Fig.~\ref{fig:single_step_results}, left panel), i.e., by a factor of $\approx 4.6$ at $\gamma = 1.1$ and $\approx 30$ at $\gamma = 1.4$. This monotonic behavior reflects the fundamental mechanism by which chemical sensitivity destabilizes the front --- higher $\epsilon$ amplifies the response of the ignition delay to post-shock temperature fluctuations, intensifying transverse-wave dynamics and promoting the quasi-failure and reignition cycles that generate multiscale cellular structure. At $\epsilon = 12$, all $\gamma$ cases exhibit pronounced unburned-gas regions adjacent to fine sub-cellular structure on the numerical soot foil, consistent with experimentally observed irregular detonation morphologies at high activation energy.
+
+The role of $\gamma$ is more nuanced and depends critically on the $\epsilon$ regime. At low $\epsilon$ ($\epsilon \approx 4$), increasing $\gamma$ from 1.1 to 1.4 produces more regular, larger cells, consistent with the findings of Sow et al., who attributed this behavior to suppression of leading-shock bifurcation by the shear layer at higher compressibility. In this regime, higher $\gamma$ strengthens the acoustic feedback between the reaction zone and the shock, promoting a more coherent cellular structure. This stabilizing role reverses at high $\epsilon$: for $\epsilon \gtrsim 8$, increasing $\gamma$ produces smaller and more irregular cells rather than larger, more regular ones. The physical mechanism underlying this reversal is the scale separation between the ZND induction length at the CJ state and the induction length behind the highly overdriven portions of the front generated by strong transverse-shock collisions. At high $\epsilon$, the detonation front spends significant fractions of the cell cycle in states of substantial overdrive; behind these regions, $\Delta_i$ contracts sharply relative to its CJ value. This contraction is steepest for the highest-$\gamma$ cases, as shown by the overdrive dependence of $\Delta_i$ at $\epsilon = 12$ in Fig.~\ref{fig:single_step_results}: the scale separation between the CJ induction length and the overdriven induction length is largest for $\gamma = 1.4$ and smallest for $\gamma = 1.1$. At $D/D_{CJ} = 1.4$, $\Delta_i$ decreases from its CJ value of $2.14 \times 10^{-2}$~cm to $\approx 8.5 \times 10^{-4}$~cm for $\gamma = 1.1$ and to $\approx 1.7 \times 10^{-4}$~cm for $\gamma = 1.4$, i.e., by factors of $\approx 25$ and $\approx 125$, respectively. Consequently, at high $\epsilon$, higher $\gamma$ produces more violent transverse-shock collisions whose ignition dynamics are effectively underresolved relative to the mean cell scale, driving greater irregularity. The cell-size variation with $\epsilon$ at different $\gamma$, shown in the left panel of Fig.~\ref{fig:single_step_results}, captures this non-monotonic role of $\gamma$ explicitly: cell size increases with $\gamma$ for $\epsilon \lesssim 6$ but decreases with $\gamma$ for $\epsilon \gtrsim 8$, with the crossover occurring near $\epsilon \approx 6$--$7$ across the full range of $\gamma$ tested. At $\epsilon = 4$, the cell size increases from $\approx 0.64$~cm at $\gamma = 1.1$ to $\approx 0.90$~cm at $\gamma = 1.4$, while at $\epsilon = 12$ it decreases from $\approx 0.27$~cm to $\approx 0.04$~cm over the same range of $\gamma$.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{figures/ch2/gamma.1.1.png}
+\caption{Numerical soot foils from the single-step survey at $\gamma = 1.1$ and fixed ZND induction length $\Delta_i \approx 2.14 \times 10^{-2}$~cm, for $\epsilon = 4$ (a), 6 (b), 8 (c), 10 (d), 12 (e), and 14 (f). Domain size is $4 \times 4$~cm.}
+\label{fig:soot_foils_g11}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{figures/ch2/gamma.1.2.png}
+\caption{Same as Fig.~\ref{fig:soot_foils_g11}, but for $\gamma = 1.2$.}
+\label{fig:soot_foils_g12}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{figures/ch2/gamma.1.33.png}
+\caption{Same as Fig.~\ref{fig:soot_foils_g11}, but for $\gamma = 1.33$.}
+\label{fig:soot_foils_g133}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{figures/ch2/gamma.1.4.png}
+\caption{Same as Fig.~\ref{fig:soot_foils_g11}, but for $\gamma = 1.4$.}
+\label{fig:soot_foils_g14}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{figures/ch2/gamma_epsilon_1D.png}
+\caption{Results of the single-step survey for $\gamma = 1.1$, 1.2, 1.33, and 1.4. Left panel: mean cell size as a function of $\epsilon$. Middle and right panels: ZND induction length $\Delta_i$ as a function of the shock overdrive $D/D_{CJ}$.\todo{State the value of $\epsilon$ in the middle and right panels, and check the units of their vertical axis: it is labeled in cm and starts at $\approx 2$, while the ZND value in Table~\ref{tab:parameters-summary} is $2.14 \times 10^{-2}$~cm.}}
+\label{fig:single_step_results}
+\end{figure}
+
+These findings establish $\epsilon$ as the primary and monotonic control parameter for both cellular regularity and characteristic cell scale, with $\gamma$ playing a secondary, regime-dependent modifying role whose effect reverses sign depending on the $\epsilon$ regime. Critically, increasing $\epsilon$ does not merely promote cellular irregularity --- it simultaneously reduces the characteristic cell size across all $\gamma$ values tested. This has a direct implication for the predictive fidelity of detonation simulations: state-of-the-art multi-step kinetic simulations are known to produce cell sizes that are smaller than experimental measurements under certain conditions, and the single-step survey identifies $\epsilon$ as the parameter space in which such discrepancies should be expected to emerge and worsen. The transition from regular to irregular cellular structure occurs consistently in the range $\epsilon \approx 6$--$8$ across all $\gamma$ values tested, establishing a robust threshold that is insensitive to the specific gas-dynamic properties of the mixture. This motivates the systematic survey presented in the remainder of this chapter, in which premixed \ce{H2}-based detonations spanning a wide range of mixture compositions, initial pressures, and initial temperatures are studied using multi-step chemical kinetics, with $\epsilon$ as the organizing variable. Numerical detonation cell sizes are compared directly against experimental measurements from the literature, with the goal of identifying where simulations succeed, where they fail, and how the onset and severity of discrepancy map onto the $\epsilon$ parameter space.
+
+---------------------------------------------------------------
+\section{Mixture Selection and Thermochemical Parameter Space}
+\label{sec:mixture_selection}
+
+The multi-step kinetic survey is designed around a single organizing principle: the selected mixture conditions must collectively span a wide and physically meaningful range of effective activation energy $\epsilon$, while simultaneously covering thermodynamic conditions relevant to practical hydrogen-based propulsion and energy systems. To this end, eleven mixture conditions are considered, spanning equivalence ratios from $\phi = 0.5$ to $\phi = 3.3$, diluent species including \ce{N2}, \ce{Ar}, \ce{O3}, and \ce{H2O}, initial pressures from 0.16 to 1.0~bar, and initial temperatures from 298 to 650~K. The resulting cases cover $\epsilon$ values ranging from approximately 3.7 to 36.0, as listed in Table~\ref{tab:mixture_conditions}. This range is chosen deliberately to straddle the $\epsilon \approx 6$--$8$ regularity threshold established by the single-step survey, enabling a direct assessment of how simulation accuracy evolves as conditions move from the regular into the irregular regime and beyond.
+
+For the multi-step kinetic simulations, $\epsilon$ is defined following the approach of Ng et al.~\cite{ng2005numerical} as the logarithmic temperature sensitivity of the constant-pressure ignition delay time at the von Neumann state,
+%
+\begin{equation}
+\epsilon = \frac{E_a}{RT_{VN}} = \frac{1}{T_{VN}} \frac{\partial \ln \tau_{ign}}{\partial (1/T)},
+\label{eq:epsilon_multistep}
+\end{equation}
+%
+where $T_{VN}$ is the von Neumann temperature and $\tau_{ign}$ is the constant-pressure ignition delay time evaluated at the post-shock state. This logarithmic derivative definition, which reduces to $E_a/RT_{VN}$ for single-step Arrhenius kinetics, generalizes naturally to multi-step mechanisms by capturing the net temperature sensitivity of the overall ignition process rather than that of any individual reaction. Steady-state ZND calculations are performed using the Shock and Detonation Toolbox~\cite{sdtoolbox} to obtain the Chapman--Jouguet speed $D_{CJ}$, induction length $\Delta_i$, and thermal width $\Delta_r$ for each case. The FFCM1 nine-species mechanism~\cite{smith2016foundational} is employed for all multi-step kinetic calculations throughout this chapter.
+
+The distribution of von Neumann states across the eleven cases in pressure--temperature space reveals an important feature of the parameter space that motivates the case selection. Despite the widely varying mixture compositions among the 1~bar cases --- spanning different equivalence ratios and diluent species --- their VN states cluster tightly in $P$-$T$ space, predominantly in the range of 20--30~bar and 1200--1500~K, with the exception of the preheated 650~K case, which sits at a noticeably different location. The low initial pressure cases land at significantly lower VN pressures of approximately 7~bar. This clustering might suggest that these cases are thermochemically similar, but the local gradients of $\tau_{ign}$ and $\epsilon$ in the region occupied by the 1~bar cases are extremely steep. Cases that are close together in $P$-$T$ space nonetheless experience $\tau_{ign}$ variations spanning nearly four orders of magnitude ($10^{-7}$ to $10^{-3}$~s) and $\epsilon$ variations ranging from approximately 7 to 30. This steep variation is a direct consequence of the well-known crossover temperature of hydrogen chemistry, below which the chain-termination pathway through \ce{HO2} dominates over chain-branching, causing ignition delay times to rise steeply and become highly sensitive to temperature. Cases whose VN states fall near or within this crossover band therefore reside in a regime of high $\epsilon$ and large thermochemical sensitivity, while cases whose VN states fall well above the crossover temperature experience smooth, weakly sensitive ignition kinetics and low $\epsilon$. The low initial pressure cases reside in the latter regime, while the majority of the 1~bar cases span the former. The distribution of VN states with respect to the $\tau_{ign}$ and $\epsilon$ maps in $P$-$T$ space is shown in Fig.~\ref{fig:vn_states}, using stoichiometric \ce{H2}/air as the representative mixture, for which the shape of both maps has negligible composition dependence within the FFCM1 framework.
+
+Among the 1~bar cases at different initial preheat temperatures, the VN $\tau_{ign}$ values are similar to one another, reflecting the relatively weak sensitivity of the post-shock ignition delay to initial temperature at these conditions. However, their $\epsilon$ values differ substantially: the 298~K case resides closest to the high-$\epsilon$ crossover band, where ignition delay times are most sensitive to temperature, while the 650~K case sits further from this region in a regime of comparatively lower thermochemical sensitivity. This makes the preheat temperature series a particularly useful diagnostic tool, since it allows $\epsilon$ to be varied while holding the VN $\tau_{ign}$ approximately constant --- isolating the effect of chemical sensitivity from that of the absolute ignition timescale. The steam dilution series serves an analogous role: increasing \ce{H2O} content progressively raises $\epsilon$ by shifting the VN state closer to the crossover band, while the equivalence ratio series spans the full range from lean to rich conditions, accessing both low- and high-$\epsilon$ regimes. The low initial pressure cases, by contrast, are selected to represent conditions where $\epsilon$ is low and the ignition process is thermochemically robust, providing the regular-regime baseline against which the high-$\epsilon$ cases are benchmarked.
+
+% \begin{table}[!ht]
+% \centering
+% \caption{Mixture conditions and CJ detonation parameters for the ten cases considered in the multi-step kinetic survey.}
+% \label{tab:mixture_conditions}
+% \begin{tabular}{c c c c c c c c c c}
+% \hline
+% Case & $\epsilon$ & $\gamma_{VN}$ & $P$/bar & $T$/K & $\phi$ & Mixture & $D_{CJ}$/km~s$^{-1}$ & $\Delta_i$/$\mu$m & $\Delta_r$/$\mu$m \\
+% \hline
+% 1  & 3.66  & 1.32 & 0.150 & 295 & 1.5 & \ce{2H2 + O2 + 0.12036 O3}          & 3.05 & 279  & 194 \\
+% 2  & 4.20  & 1.31 & 1.000 & 650 & 1.0 & \ce{2H2 + O2 + 3.76 N2}             & 1.93 & 252  & 110 \\
+% 3  & 5.39  & 1.32 & 0.159 & 298 & 1.0 & \ce{2H2 + O2}                        & 2.74 & 403  & 138 \\
+% 4  & 6.56  & 1.32 & 1.000 & 373 & 1.0 & \ce{2H2 + O2 + 3.76 N2}             & 1.97 & 218  & 64  \\
+% 5  & 7.56  & 1.32 & 1.000 & 298 & 1.0 & \ce{2H2 + O2 + 3.76 N2}             & 1.98 & 216  & 56  \\
+% 6  & 10.41 & 1.33 & 1.000 & 300 & 2.4 & \ce{4.8H2 + O2 + 3.76 N2}           & 2.18 & 559  & 104 \\
+% 7  & 12.25 & 1.30 & 1.000 & 373 & 1.0 & \ce{2H2 + O2 + 3.76 N2 + 10\%H2O}  & 1.91 & 576  & 112 \\
+% 8  & 18.01 & 1.33 & 1.000 & 300 & 3.3 & \ce{6.6H2 + O2 + 3.76 N2}           & 2.24 & 1703 & 186 \\
+% 9  & 21.00 & 1.29 & 1.000 & 373 & 1.0 & \ce{2H2 + O2 + 3.76 N2 + 20\%H2O}  & 1.85 & 4513 & 203 \\
+% 10 & 37.71 & 1.33 & 1.013 & 298 & 0.5 & \ce{H2 + O2 + 3.76 N2}              & 1.62 & 3198 & 148 \\
+% \hline
+% \end{tabular}
+% \end{table}
+
+
+\begin{table}[t]
+\centering
+\caption{Mixture conditions and CJ detonation parameters for the eleven cases considered in the multi-step kinetic survey.}
+\label{tab:mixture_conditions}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{c c c c c c c c c c}
+\hline
+Case & $\epsilon$ & $\gamma_{VN}$ & $P$/bar & $T$/K & $\phi$ & Mixture & $D_{CJ}$/km~s$^{-1}$ & $\Delta_i$/$\mu$m & $\Delta_r$/$\mu$m \\
+\hline
+1  & 3.66  & 1.32 & 0.150 & 295 & 1.5 & \ce{3H2 + O2} + 3000~ppm \ce{O3}  & 3.05 & 279  & 194 \\
+2  & 5.75  & 1.32 & 0.159 & 298 & 1.0 & \ce{2H2 + O2}                       & 2.74 & 403  & 138 \\
+3  & 5.87  & 1.31 & 1.000 & 650 & 1.0 & \ce{2H2 + O2 + 3.76 N2}            & 1.93 & 253  & 111 \\
+4  & 6.72  & 1.31 & 1.01  & 650 & 0.5 & \ce{H2 + O2 + 3.76 N2}             & 1.63 & 532  & 181 \\
+5  & 6.91  & 1.32 & 1.000 & 373 & 1.0 & \ce{2H2 + O2 + 3.76 N2}            & 1.97 & 218  & 64  \\
+6  & 7.84  & 1.32 & 1.000 & 298 & 1.0 & \ce{2H2 + O2 + 3.76 N2}            & 1.98 & 216  & 56  \\
+7  & 10.68 & 1.33 & 1.000 & 300 & 2.4 & \ce{4.8H2 + O2 + 3.76 N2}          & 2.18 & 559  & 104 \\
+8  & 12.25 & 1.30 & 1.000 & 373 & 1.0 & \ce{2H2 + O2 + 3.76 N2 + 10\%H2O} & 1.91 & 576  & 112 \\
+9  & 18.01 & 1.33 & 1.000 & 300 & 3.3 & \ce{6.6H2 + O2 + 3.76 N2}          & 2.24 & 1703 & 186 \\
+10  & 21.00 & 1.29 & 1.000 & 373 & 1.0 & \ce{2H2 + O2 + 3.76 N2 + 20\%H2O} & 1.85 & 4513 & 203 \\
+11 & 35.97 & 1.33 & 1.01  & 298 & 0.5 & \ce{H2 + O2 + 3.76 N2}             & 1.62 & 3198 & 148 \\
+\hline
+\end{tabular}}
+\end{table}
+
+
+
+
+---------------------------------------------------------------
+\clearpage
+\newpage
+Experimental detonation cell size data carry layered uncertainties that originate at four distinct levels: the measurement procedure applied to the soot foil record, the geometry and scale of the experimental facility, the thermodynamic characterization of the initial state, and the underlying physical question of whether a unique intrinsic cell size exists for irregular mixtures at all. Each level contributes independent and, in some cases, incommensurable uncertainty, and their aggregate effect means that even carefully acquired measurements for a given mixture and condition can span a range exceeding a factor of two.
+
+\paragraph{Foil-reading subjectivity and inter-observer bias.}
+Extracting a single scalar cell width from a smoked foil record is inherently subjective, because the dominant-mode method requires simultaneous judgment on two criteria --- band length and contrast ratio --- between which no physically motivated weighting exists~\cite{tieszen1987detonability,moen1984detonation}. A $\pm 25\%$ relative uncertainty is irreducible for single-observer, internally consistent measurements of the dominant mode~\cite{tieszen1987detonability}, and when independent observers apply their own criteria to the same foil, the spread widens to a factor of two, with systematic offsets attributable entirely to differing implicit thresholds for line length and contrast acceptability~\cite{tieszen1987detonability}. A factor-of-two bound must therefore be applied universally when aggregating cell size data across observers or facilities~\cite{tieszen1987detonability,bull1982detonation}. Side-wall soot foils are more accurate than end-wall foils for irregular detonations~\cite{lee2008}, yet most archived datasets do not specify which configuration was used, introducing an additional unquantified source of inter-study variation. Even when the same physical technique is applied, soot foil and focused schlieren measurements of the same detonation yield measurably different apparent cell sizes, and rigorous uncertainty bounds are rarely reported in the experimental literature~\cite{CarterBlunck2022}. For irregular H$_2$--air mixtures, the foil exhibits a continuous multi-scale spectrum of large-scale dominant tracks, intermediate transient structures, and fine subcellular detail~\cite{Guirao1981}, and quantitative criteria for band-length and contrast acceptability cannot be consistently assigned across the full range of mixture compositions and length scales encountered in H$_2$--air--diluent experiments~\cite{tieszen1987detonability}.
+
+\paragraph{Multi-modality and the non-uniqueness of the dominant mode.}
+Whether a unique intrinsic cell size exists at all for irregular fuel--air detonations is itself an open question~\cite{moen1984detonation}. If the range of structure on a foil represents a detonation with multiple coexisting modes or length scales rather than a single perturbed dominant mode, then a single variance estimator is meaningless and the maximum cell size may be the more physically relevant quantity~\cite{moen1984detonation,tieszen1987detonability}. Selecting a single dominant-mode value from a range of observed cell sizes requires subjective judgment, and there is no a priori physical reason that any one selection plays a more fundamental role in determining propagation properties than another~\cite{tieszen1987detonability,stamps1991influence}. For highly irregular cellular structures, the mean cell width derived from soot foil recordings shows very large scatter and may not constitute a relevant detonation characteristic length scale~\cite{Monnier2023}.
+
+\paragraph{Geometric confinement and mode-locking.}
+A transverse dimension of at least ten times the measured cell size is required to obtain a representative, geometry-independent cell size; below this threshold, the recorded value is biased toward the tube dimension and constitutes an upper bound on the intrinsic cell size rather than an estimate of it~\cite{Monnier2023}. For the same mixture and initial conditions, tubes of different cross-sectional shape yield measurably different apparent cell widths, with relative differences increasing as the initial pressure increases and the detonation front becomes more irregular~\cite{Monnier2022}. Cell sizes under different initial and boundary conditions can differ by up to a factor of two within a single restrictive geometry~\cite{Shi2022curved}, confirming that data obtained in different facilities are not directly commensurable even when nominally identical initial conditions are reported. The extent to which this criterion is satisfied varies substantially across the cases considered here and is discussed on a case-by-case basis below.
+
+\paragraph{Wall losses, velocity deficit, and missing metadata.}
+Wall heat transfer and friction reduce the effective detonation velocity below the ideal Chapman--Jouguet value and increase the observed cell size relative to a loss-free geometry, with an exponential dependence on the velocity deficit magnitude governed by the effective activation energy~\cite{xiao2021effect,xiao2023unified}. Even under near-limit conditions representing the maximum sustainable wall loss, the resulting cell size increase is bounded at approximately a factor of two~\cite{stamps1991influence,xiao2021effectb}. The sensitivity of cell size to velocity deficit is sufficiently large that the variation can reach an order of magnitude even for weakly unstable mixtures, making the simultaneous reporting of detonation velocity an essential metadata requirement for any cell size measurement~\cite{xiao2021effect}. This requirement is not met by the majority of H$_2$--air--diluent cell size studies in the literature; without knowledge of the velocity deficit, it is impossible to determine retrospectively whether a given foil was obtained near the ideal CJ condition or under a significant facility-induced velocity reduction, and the direction of the resulting bias is always toward inflated apparent cell sizes.
+
+\paragraph{Thermodynamic state uncertainty and its propagation to cell size.}
+The detonation cell size is a steep function of the initial thermodynamic state, and any uncertainty in that state propagates into $\lambda$ through the highly nonlinear dependence of the ignition delay time on temperature and composition. As the mixture approaches the lean or rich detonability limits, $\partial\lambda/\partial\phi \to \infty$, so a finite standard deviation in equivalence ratio produces a formally unbounded standard deviation in $\lambda$ near those limits~\cite{tieszen1987detonability}. Since mixture composition in tube experiments is inferred from partial pressure measurements rather than direct compositional analysis, a small but finite uncertainty in $\phi$ is unavoidable at any condition, with the resulting cell size uncertainty growing without bound as the lean or rich limit is approached~\cite{tieszen1987detonability}. For steam-diluted mixtures, the actual steam mole fraction in the test section can differ systematically from the nominal value due to condensation effects and temperature non-uniformity near saturation, introducing systematic uncertainty into reported cell sizes that cannot be quantified post hoc from archived data~\cite{tieszen1987detonability}. The specific thermodynamic uncertainties of each facility are discussed in the case-by-case analysis below.
+
+
+Table~\ref{tab:exp_survey} summarizes, for each of the eleven cases, the experimental studies from which $\lambda_{\text{exp}}$ is taken: the facility geometry and its transverse dimensions, the reported detonation speed, the reported cell size and its uncertainty, and the ratio of the transverse dimension to the cell size, which indicates how strongly a given measurement can be affected by confinement. Where several studies exist for the same condition, each is listed separately, and the last row of each case gives the value used for comparison with the simulations. The format of the table follows the survey of experimental cell-size data given in the Supplementary Material of Ref.~\cite{\todo{citation key of the review paper}}. Each case is discussed in turn below.
+
+\begin{landscape}
+\singlespacing
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{c l l c c >{\raggedright\arraybackslash}p{3.6cm} c >{\raggedright\arraybackslash}p{3.2cm} c}
+\caption{Experimental cell-size data for the eleven cases of Table~\ref{tab:mixture_conditions}. Within each case, each row represents a separate experimental study, and the last row gives the value of $\lambda_{\text{exp}}$ used for comparison with the simulations; where several studies are available, this is their average, and the range spans the smallest and largest reported values together with their stated uncertainties. $D$/$H$ is the tube inner diameter or the largest transverse dimension of a rectangular channel; $W$ is the narrowest transverse dimension of a rectangular channel. The last column is the transverse dimension divided by the reported cell size. N/R: not reported.}
+\label{tab:exp_survey}\\
+\hline
+Case & Ref. & Geometry & $D$/$H$ (cm) & $W$ (cm) & Reported detonation speed & $\lambda_{\text{exp}}$ (cm) & Reported uncertainty & $D/\lambda_{\text{exp}}$ \\
+\hline
+\endfirsthead
+\multicolumn{9}{c}{\tablename~\thetable\ -- continued} \\
+\hline
+Case & Ref. & Geometry & $D$/$H$ (cm) & $W$ (cm) & Reported detonation speed & $\lambda_{\text{exp}}$ (cm) & Reported uncertainty & $D/\lambda_{\text{exp}}$ \\
+\hline
+\endhead
+\hline
+\multicolumn{9}{r}{continued on next page} \\
+\endfoot
+\hline
+\endlastfoot
+%
+1  & \cite{crane2019isolating} & Tube & 3.2 & -- & Within 3\% of $D_{CJ}$ & 0.7 & 0.62--0.80 (one standard deviation) & 4.6 \\
+   & \multicolumn{5}{r}{\textit{Value used for comparison}} & 0.70 & 0.62--0.80 & \\
+\hline
+2  & --$^{c}$ & -- & -- & -- & -- & 2.025 & -- & -- \\
+   & \multicolumn{5}{r}{\textit{Value used for comparison}} & 2.025 & -- & \\
+\hline
+3  & \cite{ciccarelli1997detonation} & Tube & 27.0 & -- & Within 2--3\% of $D_{CJ}$ ($\pm$) & 0.45 & $\pm 0.05$ & 60 \\
+   & \cite{ciccarelli1994detonation} & Tube & 10.0 & -- & Within 2\% of $D_{CJ}$ ($+$) & 0.45 & $\pm 0.05$ & 22 \\
+   & \cite{ciccarelli1994high} & Tube & 10.0 & -- & Within 2--3\% of $D_{CJ}$ ($\pm$) & 0.45 & $\pm 0.05$ & 22 \\
+   & \multicolumn{5}{r}{\textit{Value used for comparison}} & 0.45 & 0.40--0.50 & \\
+\hline
+4  & \cite{ciccarelli1997detonation} & Tube & 27.0 & -- & Within 2\% of $D_{CJ}$ ($+$) & 1.92 & $\pm 0.48$ & 14 \\
+   & \multicolumn{5}{r}{\textit{Value used for comparison}} & 1.92 & 1.44--2.40 & \\
+\hline
+5  & \cite{stamps1991influence} & Tube & 43.0 & -- & Measured \todo{deficit relative to $D_{CJ}$} & 0.70 & $\pm 0.18$; $\approx 12\%$ of readings ambiguous by a factor of 2 & 61 \\
+   & \multicolumn{5}{r}{\textit{Value used for comparison}} & 0.70 & 0.52--0.88 & \\
+\hline
+6  & \cite{ciccarelli1994detonation} & Tube & 10.0 & -- & Within 2\% of $D_{CJ}$ ($+$) & 1.0 & N/R & 10 \\
+   & \cite{ciccarelli1997detonation} & Tube & 27.0 & -- & Within 2\% of $D_{CJ}$ ($+$) & 0.8 & $\pm 0.2$ & 34 \\
+   & \cite{guirao1981hydrogen} & Tube & 15.0 & -- & N/R & 1.5 & N/R & 10 \\
+   & \cite{knystautas1982critical} & Tube & 20.0 & -- & Matches $D_{CJ}$ & 1.0, 1.55 & N/R & 20, 13 \\
+   & \cite{stamps1991influence} & Tube & 43.0 & -- & Matches $D_{CJ}$ & 0.99 & $\pm 0.18$ & 43 \\
+   & \cite{stamps1990hydrogen} & Tube & 43.0 & -- & Steady state claimed & 1.25 & $\pm 0.2$ & 34 \\
+   & \cite{bull1982detonation} & Channel & 7.6 & 3.8 & Within 3\% of $D_{CJ}$ ($-$) & 1.59 & $\pm 0.19$ & 4.8, 2.4 \\
+   & \multicolumn{5}{r}{\textit{Value used for comparison}} & 1.21 & 0.60--1.78 & \\
+\hline
+7  & \cite{guirao1981hydrogen} & Tube & 15.0 & -- & N/R & 5.00 & N/R & 3.0 \\
+   & \cite{ciccarelli1994detonation} & Tube & 10.0 & -- & Within $\approx 2\%$ of $D_{CJ}$ & 2.40 & $\pm 3$--$55\%$ of mean across the dataset & 4.2 \\
+   & \multicolumn{5}{r}{\textit{Value used for comparison}} & 2.40 & \todo{range} & \\
+\hline
+8  & \cite{stamps1991influence} & Tube & 43.0 & -- & Measured \todo{deficit relative to $D_{CJ}$} & 2.80 & $\pm 0.18^{a}$ & 15 \\
+   & \multicolumn{5}{r}{\textit{Value used for comparison}} & 2.80 & \todo{range} & \\
+\hline
+9  & \cite{guirao1981hydrogen} & Tube & 15.0 & -- & N/R & 14.10 & N/R & 1.1 \\
+   & \cite{ciccarelli1994detonation} & Tube & 10.0 & -- & 2192~m/s (2177--2209~m/s), within $\approx 2\%$ of $D_{CJ}$ & 7.58 & Up to $\pm 55\%$ & 1.3 \\
+   & \multicolumn{5}{r}{\textit{Value used for comparison}} & 7.58 & \todo{range} & \\
+\hline
+10 & \cite{stamps1991influence} & Tube & 43.0 & -- & Measured \todo{deficit relative to $D_{CJ}$} & 16.41 & $\pm 0.18^{a}$ & 2.6 \\
+   & \multicolumn{5}{r}{\textit{Value used for comparison}} & 16.41 & \todo{range} & \\
+\hline
+11 & \cite{Tieszen1986} & Tube & 43.0 & -- & Within 2\% of $D_{CJ}$ ($\pm$) & 10.15 & $\pm 25\%$ of mean; up to $\pm 100\%$ between observers & 4.2 \\
+   & \cite{tieszen1984detonation} & Tube & 43.0 & -- & Within 2\% of $D_{CJ}$ ($\pm$) & 10.15 & $\pm 25\%$ of mean & 4.2 \\
+   & \cite{guirao1981hydrogen}$^{b}$ & Tube & 15.0 & -- & N/R & 12.38 & N/R & 1.2 \\
+   & \cite{stamps1991influence}$^{b}$ & Tube & 43.0 & -- & Measured \todo{deficit relative to $D_{CJ}$} & 7.80 & $\pm 0.18^{a}$ & 5.5 \\
+   & \multicolumn{5}{r}{\textit{Value used for comparison}} & 10.15 & 7.61--12.69 & \\
+\end{longtable}
+\vspace{-0.1in}
+{\footnotesize
+\noindent$^{a}$\,The chapter draft quotes a standard deviation of 0.18 for all conditions measured in the HDT facility; the review paper gives it in cm for the 298~K and 373~K stoichiometric mixtures.\todo{confirm that $\pm 0.18$~cm also applies to the steam-diluted and lean mixtures, where the cells are 2.8--16.4~cm.}\\
+$^{b}$\,Not included in the value used for comparison, following the selection of the review paper.\\
+$^{c}$\,The original source of this value has not yet been identified; the facility, the reported detonation speed, and the measurement uncertainty are therefore not listed.\todo{Source for Case 2 still to be identified.}\par}
+\end{landscape}
+
+Case~1 employs a \ce{3H2 + O2} mixture at $P = 0.15$~bar, $T = 295$~K, $\phi = 1.5$, promoted with 3000~ppm ozone, with the ozone concentration calibrated to $\pm 2\%$ accuracy~\cite{crane2019isolating}. Ozone addition reduces the induction length without materially altering the CJ speed, isolating induction-length effects on detonation structure~\cite{crane2019isolating}. The detonation velocity was verified to be within $3\%$ of the CJ value via time-of-arrival measurements~\cite{crane2019isolating}. Cell sizes were measured from acetone-soot mylar foils using ImageJ over at least 50 cell widths per condition across a minimum of two shots, yielding $\lambda \approx 0.7$~cm with one-standard-deviation bounds of 0.62--0.80~cm~\cite{crane2019isolating}. The experiments were performed in a tube of 3.2~cm inner diameter, so that the ratio of the tube diameter to the cell size is $\approx 4.6$. We use $\lambda_{\text{exp}} = 0.70$~cm, with a range of 0.62--0.80~cm, for comparison with the simulations.
+
+Case~2 employs a stoichiometric \ce{2H2 + O2} mixture at $P = 0.159$~bar and $T = 298$~K. The cell size used for comparison at this condition is $\lambda_{\text{exp}} = 2.025$~cm. Note that the original source of this value has not yet been identified, so that the facility, the reported detonation speed, and the measurement uncertainty cannot be assessed here in the way they are for the other cases, and this value should be regarded with corresponding caution.\todo{Source for Case 2 still to be identified.}
+
+Case~3 employs a \ce{2H2 + O2 + 3.76N2} mixture at $P = 1.0$~bar, $T = 650$~K, $\phi = 1.0$~\cite{ciccarelli1997detonation}. Experiments were conducted in a cylindrical detonation tube of 27.0~cm internal diameter and 21.3~m length. The initial temperature carries an uncertainty of $\pm 14$~K, confirmed by thermal calibration of the heated vessel~\cite{ciccarelli1997detonation}. The initial pressure was monitored using strain-gauge transducers accurate to 0.1\% of full scale~\cite{ciccarelli1997detonation}. The hydrogen mole fraction was set via choked venturis with a manufacturer-quoted accuracy of 2\% and verified post-test by gas chromatograph with a calibration accuracy of 2\%~\cite{ciccarelli1997detonation}. Detonation velocity was obtained from ionization-probe time-of-arrival signals with a measurement accuracy of 0.4\%, and the velocity standard deviation at these conditions is approximately 20.4~m/s, with the measured detonation speed within 2--3\% of $D_{CJ}$~\cite{ciccarelli1997detonation}. Cell sizes were recorded by the smoked-foil method with manual tracing of cellular tracks onto Mylar, and the reported cell size is $0.45 \pm 0.05$~cm~\cite{ciccarelli1997detonation}. The same value, $0.45 \pm 0.05$~cm, was reported for this condition by Ciccarelli et al.\ in the 10~cm tube of the Small-Scale Development Apparatus~\cite{ciccarelli1994detonation,ciccarelli1994high}, so that measurements in two facilities with tube-diameter-to-cell-size ratios of $\approx 60$ and $\approx 22$ agree. We therefore use $\lambda_{\text{exp}} = 0.45$~cm, with a range of 0.40--0.50~cm, for comparison with the simulations.
+
+Case~4 is the lean counterpart of Case~3: a \ce{H2 + O2 + 3.76N2} mixture at $P = 1.01$~bar, $T = 650$~K, and $\phi = 0.5$, measured by Ciccarelli et al.\ in the same heated detonation tube~\cite{ciccarelli1997detonation}. The thermodynamic and diagnostic uncertainties described above for Case~3 therefore apply here as well. The reported detonation speed is within 2\% of $D_{CJ}$, which indicates that the measured cells were not inflated by a significant velocity deficit. The reported cell size is $\lambda_{\text{exp}} = 1.92 \pm 0.48$~cm, i.e., an uncertainty of $\pm 25\%$ of the mean, and with a tube diameter of 27.0~cm the ratio of the tube diameter to the cell size is $\approx 14$, so that this measurement satisfies the ten-cell criterion discussed above. Since this is the only measurement available for this condition, we use $\lambda_{\text{exp}} = 1.92$~cm, together with its range of 1.44--2.40~cm, for comparison with the simulations. Note that Case~4 differs from Case~11 only in the initial temperature (650 vs.\ 298~K) at the same equivalence ratio and pressure, while $\epsilon$ decreases from 35.97 to 6.72 (Table~\ref{tab:mixture_conditions}). Together with the stoichiometric preheat series formed by Cases~6, 5, and~3 (298, 373, and 650~K), it therefore provides a second test, in which $\epsilon$ is changed by preheating alone.
+
+Case~5 employs a \ce{2H2 + O2 + 3.76N2} mixture at $P = 1.0$~bar, $T = 373$~K, $\phi = 1.0$~\cite{stamps1991influence}. Experiments were conducted in the Heated Detonation Tube (HDT), a cylindrical vessel of 43~cm internal diameter and 13.1~m length. The initial temperature was measured with a Chromel--Alumel thermocouple carrying a standard deviation of $\pm 1$~K~\cite{stamps1991influence}. The initial pressure was monitored using a Wallace and Tiernan absolute gauge with an uncertainty of $\pm 0.5$~mmHg, or alternatively a gauge with an uncertainty of $\pm 0.04$~psia~\cite{stamps1991influence}. The equivalence ratio was calculated from partial pressures with typical bounds of $\pm 4\%$~\cite{stamps1991influence}. Detonation velocity was obtained from up to 12 fast-response quartz piezoelectric pressure transducers spaced along the tube and recorded by transient digitizers~\cite{stamps1991influence}. Cell sizes were recorded on a $3.66~\text{m} \times 1.22~\text{m}$ smoked aluminum sheet formed into a cylinder lining the terminal end of the tube and analyzed using the dominant-mode method; approximately 12\% of measurements exhibit observer-dependent ambiguity by a factor of~2 due to substructure, while the remainder carry a standard deviation of 0.18~\cite{stamps1991influence}.A single cell size value of $\lambda_{\text{exp}} = 0.70$~cm is reported for this condition~\cite{stamps1991influence}, and this value is used directly for simulation comparison.
+
+Case~6 employs a \ce{2H2 + O2 + 3.76N2} mixture at $P = 1.0$~bar, $T = 298$~K, $\phi = 1.0$. The upper bound on experimental cell size ($\lambda = 1.59$~cm) is drawn from Bull et al.~\cite{bull1982detonation}, who conducted experiments in a rectangular detonation tube of $76~\text{mm} \times 38~\text{mm}$ internal cross-section. Cell sizes were recorded using sooted plates and measured from photographs; the reported cell-length confidence limits for hydrogen mixtures are $\pm 5$--$12\%$, with larger cells carrying greater uncertainty due to smaller sample sizes~\cite{bull1982detonation}. Detonation velocity was obtained from time-of-transit measurements at observation ports using light guides and photomultipliers, with pressure transducers employed as a fallback when light emission was weak~\cite{bull1982detonation}. The smallest value ($\lambda = 0.8 \pm 0.2$~cm) was reported by Ciccarelli et al.~\cite{ciccarelli1997detonation} in the 27.0~cm tube described under Case~3, while the same group reported $\lambda = 1.0$~cm~\cite{ciccarelli1994detonation} in a circular tube of 10~cm internal diameter; cell sizes were recorded by the smoked-foil technique, and detonation velocity was obtained from ion-probe time-of-arrival signals, with the reported wave speed falling within 2\% of the Chapman--Jouguet value and the post-shock pressure within 10\% of the CJ prediction~\cite{ciccarelli1994detonation}. An intermediate value of $\lambda = 0.99 \pm 0.18$~cm is reported by Stamps and Tieszen~\cite{stamps1991influence} for the same HDT facility described under Case~5 (43~cm internal diameter, 13.1~m length, dominant-mode analysis of smoked aluminum foil, $\pm 1$~K temperature, $\pm 4\%$ equivalence ratio bounds); this value is consistent with the stoichiometric H$_2$/air cell size widely adopted as a benchmark in prior simulation studies~\cite{taylor2013numerical}. Together with the values of 1.0 and 1.55~cm reported by Knystautas et al.~\cite{knystautas1982critical}, 1.5~cm reported by Guirao et al.~\cite{guirao1981hydrogen}, and $1.25 \pm 0.2$~cm reported by Stamps et al.~\cite{stamps1990hydrogen}, eight measurements are available for this condition (Table~\ref{tab:exp_survey}). We use their average, $\lambda_{\text{exp}} = 1.21$~cm, for comparison with the simulations, with a range of 0.60--1.78~cm, which spans the smallest and largest reported values together with their stated uncertainties.
+
+
+Case~7 employs a \ce{4.8H2 + O2 + 3.76N2} mixture at $P = 1.0$~bar, $T = 300$~K, $\phi = 2.4$. The upper bound on experimental cell size ($\lambda = 5.00$~cm) is drawn from Guirao et al.~\cite{guirao1981hydrogen}, who conducted cell-size measurements in a circular detonation tube of 15~cm internal diameter and 6.0~m length. Cell sizes were recorded on smoked aluminum foil strips coated with soot from a kerosene lamp and analyzed using the dominant-mode method; no formal numerical uncertainty is reported, and the authors note strong substructure on the fuel-rich side, rendering the dominant-mode interpretation partly subjective~\cite{guirao1981hydrogen}. Detonation velocity was not separately quantified in the cell-size facility~\cite{guirao1981hydrogen}. The lower bound ($\lambda = 2.40$~cm) is drawn from Ciccarelli et al.~\cite{ciccarelli1994detonation}, who used the Small-Scale Development Apparatus (SSDA), a circular tube of 10~cm internal diameter and 6.1~m length operated at 0.1~MPa. The combustible mixture was prepared by partial pressures in a 30-L mixing chamber and blown down into the preheated test vessel. Cell sizes were recorded on 0.5~mm smoked aluminum foil sections and analyzed by the dominant-mode method; the average detonation velocity over the latter half of the vessel was within approximately 2\% of the Chapman--Jouguet value at 300~K~\cite{ciccarelli1994detonation}. Cell-size uncertainty, characterized by the standard deviation about the mean, increases with cell size in this facility, ranging from $\pm 3\%$ at 30\% H$_2$ to $\pm 55\%$ for highly irregular lean mixtures; inter-observer spread for fuel-rich irregular foils of this type is acknowledged to be substantial~\cite{ciccarelli1994detonation}. Only runs where at least three transverse cells spanned the vessel inner circumference are included in the reported dataset~\cite{ciccarelli1994detonation}. The transverse dimension of both facilities (15~cm and 10~cm) relative to the reported cell sizes (5.00~cm and 2.40~cm) gives diameter-to-cell-size ratios of approximately 3 and 4, respectively, both well below the ten-cell criterion noted in Section~3, consistent with the confinement concern flagged for Cases~9 and~11.The minimum reported value, $\lambda_{\text{exp}} = 2.40$~cm~\cite{ciccarelli1994detonation}, is selected for simulation comparison as it corresponds to the higher diameter-to-cell-size ratio ($D/\lambda \approx 4.2$ versus $D/\lambda \approx 3.0$ for the Guirao et al.\ facility), and is therefore the least confinement-affected measurement available.
+
+
+Case~8 employs a \ce{2H2 + O2 + 3.76N2 + 10\%H2O} mixture at $P = 1.0$~bar, $T = 373$~K, $\phi = 1.0$~\cite{stamps1991influence}. The experimental facility and measurement methodology are identical to those of Case~5; all thermodynamic and cell-size uncertainties described therein apply equally to this case~\cite{stamps1991influence}. The presence of steam dilution introduces an additional source of mixture uncertainty, as the steam mole fraction is derived from the same partial-pressure method used for the dry constituents, and is therefore subject to the same $\pm 4\%$ equivalence ratio bounds~\cite{stamps1991influence}.A single cell size value of $\lambda_{\text{exp}} = 2.80$~cm is reported for this condition~\cite{stamps1991influence}, and this value is used directly for simulation comparison.
+
+
+Case~9 employs a \ce{6.6H2 + O2 + 3.76N2} mixture at $P = 1.0$~bar, $T = 300$~K, $\phi = 3.3$. The upper bound on experimental cell size ($\lambda = 14.10$~cm) is drawn from Guirao et al.~\cite{guirao1981hydrogen}, who conducted cell-size measurements in a circular detonation tube of 15~cm internal diameter and 6.0~m length. Cell sizes were recorded on smoked aluminum foil strips coated with soot from a kerosene lamp and analyzed using the dominant-mode method; hydrogen concentration was set by partial pressures using precision pressure gauges, but no formal numerical uncertainty is reported~\cite{guirao1981hydrogen}. The strong substructure characteristic of highly fuel-rich mixtures renders the dominant-mode reading inherently subjective at these conditions~\cite{guirao1981hydrogen}. Detonation velocity was not separately quantified in the cell-size facility~\cite{guirao1981hydrogen}. The lower bound ($\lambda = 7.58$~cm) corresponds to Run~318 of Ciccarelli et al.~\cite{ciccarelli1994detonation}, performed at 58.02\% H$_2$ by mole and 300~K in the SSDA at 0.1~MPa. The average detonation velocity for this run was 2192~m/s (min--max range: 2177--2209~m/s), within approximately 2\% of the Chapman--Jouguet value~\cite{ciccarelli1994detonation}. Cell sizes were recorded on 0.5~mm smoked aluminum foil and read by the dominant-mode method; only runs where at least three transverse cells spanned the vessel inner circumference are included~\cite{ciccarelli1994detonation}. Cell-size uncertainty increases with average cell size in this facility and inter-observer spread for highly irregular rich-mixture foils can reach $\pm 55\%$~\cite{ciccarelli1994detonation}. The transverse dimension of both facilities (15~cm and 10~cm) relative to the reported cell sizes (14.10~cm and 7.58~cm) gives diameter-to-cell-size ratios of approximately 1.1 and 1.3, respectively, far below the ten-cell criterion noted in Section~3, placing both values among the most confinement-affected data points in the compiled experimental database.The minimum reported value, $\lambda_{\text{exp}} = 7.58$~cm~\cite{ciccarelli1994detonation}, is selected for simulation comparison as it corresponds to the higher diameter-to-cell-size ratio ($D/\lambda \approx 1.3$ versus $D/\lambda \approx 1.1$ for the Guirao et al.\ facility); although both values are severely confinement-affected, this represents the least biased measurement available for this condition.
+
+
+
+Case~10 employs a \ce{2H2 + O2 + 3.76N2 + 20\%H2O} mixture at $P = 1.0$~bar, $T = 373$~K, $\phi = 1.0$~\cite{stamps1991influence}. As with Case~8, the experimental configuration and all associated uncertainties are those of the HDT facility described under Case~5~\cite{stamps1991influence}. The higher steam dilution level of 20\% further amplifies the sensitivity of the mixture thermochemical state to any error in the partial-pressure-derived steam mole fraction, particularly given that steam participates chemically in the detonation reactions~\cite{stamps1991influence}.A single cell size value of $\lambda_{\text{exp}} = 16.41$~cm is reported for this condition~\cite{stamps1991influence}, and this value is used directly for simulation comparison.
+
+
+Case~11 employs a \ce{H2 + O2 + 3.76N2} mixture at $P = 1.01$~bar, $T = 298$~K, $\phi = 0.5$ (approximately 17.5\% H$_2$ by volume). The upper bound on experimental cell size ($\lambda = 12.38$~cm) corresponds to the 17.5\% H$_2$ entry in Table~II of Guirao et al.~\cite{guirao1981hydrogen}, who conducted cell-size measurements in a circular detonation tube of 15~cm internal diameter and 6.0~m length at atmospheric pressure. For lean and rich compositions outside the 20--50\% H$_2$ range, solid explosive initiation was employed; the hydrogen concentration was determined by partial pressures using precision pressure gauges, and the pre-mixed gas was introduced from a large pressure vessel~\cite{guirao1981hydrogen}. Cell sizes were recorded on soot-coated aluminum foil strips inserted at the tube end and analyzed using the dominant-mode method; both direct smoked-foil measurements and plastic bag strip fragments were used for off-stoichiometric compositions, with excellent agreement between the two methods~\cite{guirao1981hydrogen}. The hydrogen-air cellular structure is described as fairly irregular with a prominent substructure that can obscure the dominant cell pattern, and the authors note that heavier and more oily soot deposits were used to suppress the weaker substructure on lean and rich foils~\cite{guirao1981hydrogen}. No formal numerical uncertainty is quoted for the cell size~\cite{guirao1981hydrogen}. An intermediate value of $\lambda = 10.15$~cm is reported by Tieszen et al.~\cite{Tieszen1986,tieszen1984detonation} for the same facility (HDT, 43~cm internal diameter, 13.1~m length) at 293~K and 1~atm, with typical uncertainty bounds of $\pm 5\%$ for equivalence ratio, $\pm 2\%$ for detonation velocity, and $\pm 25\%$ for cell width, and inter-observer estimates for individual foils varying by up to $\pm 100\%$ for irregular mixtures~\cite{Tieszen1986}; the actual experimental temperature range is $275 < T~(\text{K}) < 306$ and $99.1 < P~(\text{kPa}) < 101.7$~\cite{Tieszen1986}. The lower bound ($\lambda = 7.80$~cm) is drawn from Stamps and Tieszen~\cite{stamps1991influence}, who used the same HDT facility; cell sizes were recorded on a $3.66~\text{m} \times 1.22~\text{m}$ smoked aluminum sheet formed into a cylinder lining the terminal end of the tube and analyzed by the dominant-mode method, with approximately 12\% of measurements exhibiting observer-dependent ambiguity by a factor of~2 due to substructure and the remainder carrying a standard deviation of 0.18~\cite{stamps1991influence}. Detonation velocity was obtained from up to 12 spaced piezoelectric pressure transducers~\cite{stamps1991influence}. The diameter-to-cell-size ratios for the three sources are $D/\lambda \approx 1.2$ (Guirao et al.), $D/\lambda \approx 4.2$ (Tieszen et al.), and $D/\lambda \approx 5.5$ (Stamps and Tieszen), all below the ten-cell criterion, confirming that all three values are confinement-affected to varying degrees. Given the highly irregular nature of the lean H$_2$--air detonation front at $\phi = 0.5$ and the consequent strong sensitivity of the measured cell size to facility geometry, observer judgment, and foil interpretation, as discussed in the general uncertainty analysis above, we use the HDT value of Tieszen et al., $\lambda_{\text{exp}} = 10.15$~cm~\cite{Tieszen1986,tieszen1984detonation}, for comparison with the simulations, together with its range of 7.61--12.69~cm given by the reported uncertainty of $\pm 25\%$. It is the only value for this condition obtained with a reported detonation speed within 2\% of $D_{CJ}$ and a tube diameter more than four times the cell size.
+ 
+\paragraph{Aggregate uncertainty and its directional asymmetry.}
+A $\pm 25\%$ irreducible uncertainty applies to single-observer measurements under ideal conditions~\cite{tieszen1987detonability}, rising to a factor of two when inter-observer bias, inter-facility variation, or multiple data sources are involved~\cite{tieszen1987detonability,bull1982detonation,OECDNEA2000}. The dominant physical mechanisms that bias experimental measurements --- wall losses, geometric mode-locking, velocity deficits, and near-limit composition uncertainty --- all act to inflate the apparent cell size above its intrinsic value, so that data obtained in confined, lossy facilities of the scale used in most reference datasets tend to overestimate what a large-scale, geometry-independent experiment would measure. These considerations do not invalidate the experimental data, which represent the best available measurements for the conditions of interest; they do, however, require that any agreement or disagreement between a measurement and another quantity be stated relative to an irreducible uncertainty baseline of at least a factor of two, rather than relative to a nominal point value.
+
+
+
+
+% \begin{figure}[!ht]
+% \centering
+% \includegraphics[width=\textwidth]{figures/domain_length.png}
+% \caption{Comparison of detonation cell sizes in lean \ce{H2}/air at 1~bar, 298~K after propagation distances of $40\lambda_\text{exp}$ (panel a) and $80\lambda_\text{exp}$ (panel b) in a $4\lambda_\text{exp}$-wide 2D channel.}
+% \label{fig:domain_length}
+% \end{figure}
+
+
+% \begin{figure}[!ht]
+% \centering
+% %\includegraphics[width=\textwidth]{figures/domain_width.png}
+% \caption{}
+% \label{fig:domain_width}
+% \end{figure}
+
+
+% \begin{figure}[!ht]
+% \centering
+% \centering\includegraphics[width=0.5\textwidth]{figures/ch2/cell_num_exp.png}
+% \caption{Comparison of numerical and experimental detonation cell sizes for all ten cases considered, ordered by increasing $\epsilon$. Error bars on experimental values indicate the range of cell sizes reported across facilities, as discussed in Section~\ref{sec:mixture_selection}. Numerical cell sizes are shown as filled symbols.}
+% \label{fig:cell_size_comparison}
+% \end{figure}
+
+
+% \begin{figure}[!ht]
+% \centering
+% \includegraphics[width=\textwidth]{figures/ch2/heatloss.png}
+% \caption{}
+% \label{fig:vn_states}
+% \end{figure}
+
+% \begin{figure}[!ht]
+% \centering
+% \includegraphics[width=\textwidth]{figures/ch2/VNE_phi.png}
+% \caption{}
+% \label{fig:vn_states}
+% \end{figure}
+
+
+
+\section{Dependence of Simulation--Experiment Discrepancy on Effective Activation Energy}
+\label{sec:discrepancy_epsilon}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{figures/ch2/tau_epsilon_2D.png}
+\caption{Distribution of constant-pressure ignition delay time $\tau_{ign}$ (left) and effective activation energy $\epsilon$ (right) in the post-shock pressure--temperature ($P$-$T$) space for stoichiometric \ce{H2}/air using FFCM1. Symbols indicate the von Neumann states of the eleven cases listed in Table~\ref{tab:mixture_conditions}.\todo{Regenerate tau\_epsilon\_2D.png with the von Neumann state of Case 4 (lean, 650 K); the current image shows ten cases.}}
+\label{fig:vn_states}
+\end{figure}
+
+
+Before examining the origin of the discrepancy through systematic diagnostic studies, it is instructive to characterize the thermochemical conditions governing ignition behind the detonation front for the ten cases considered here. Figure~\ref{fig:vn_states} shows the distribution of constant-pressure ignition delay time $\tau_{ign}$ and effective activation energy $\epsilon$ in the post-shock pressure--temperature ($P$-$T$) space, with the von Neumann states of all eleven cases overlaid as symbols. Here, the $\epsilon$ is defined as the temperature sensitivity of $\tau_{ign}$ along the isobar for a given pressure. 
+\begin{equation}
+    \epsilon = \frac{1}{T} \diff{ln(\tau_{ign})}{ln T} 
+\end{equation}
+A propagating detonation front occupies a broad region of $P$-$T$ space as fluid parcels experience a wide range of thermodynamic states behind the leading shock; however, to a first approximation, the VN state and the region immediately surrounding it provide a representative characterization of the thermochemical conditions governing ignition, and thus serve as a useful reference point for comparing cases. A prominent feature of both maps is the existence of a narrow band of sharp variation in $\tau_{ign}$, which manifests as a region of high $\epsilon$ in the right panel. 
+% This region reflects the well-known crossover temperature of hydrogen chemistry, below which the chain-termination pathway through \ce{HO2} dominates over chain-branching, causing ignition delay times to rise steeply and become highly sensitive to temperature.
+
+Despite the widely varying mixture compositions among the 1~bar cases, spanning different equivalence ratios and diluent species, their VN states cluster tightly in $P$-$T$ space, predominantly in the range of 20--30~bar and 1200--1500~K, with the exception of the preheated 650~K case, which sits at a noticeably different location. The low initial pressure cases land at significantly lower VN pressures of approximately 7~bar. However, despite this clustering, the local gradients of $\tau_{ign}$ and $\epsilon$ in the region occupied by the 1~bar cases are extremely steep; cases that are close together in $P$-$T$ space nonetheless experience $\tau_{ign}$ variations spanning nearly four orders of magnitude ($10^{-7}$ to $10^{-3}$~s) and $\epsilon$ variations ranging from approximately 7 to 30. In contrast, the low initial pressure cases reside in a region of smoothly varying $\tau_{ign}$ and low $\epsilon$, where the thermochemical sensitivity of the ignition process is substantially reduced. Among the 1~bar cases at different initial preheat temperatures, the VN $\tau_{ign}$ values are similar to one another, reflecting the relatively weak sensitivity of the post-shock ignition delay to initial temperature at these conditions. However, their $\epsilon$ values differ substantially, with the 298~K case residing closest to the high-$\epsilon$ band and the 650~K case sitting further from this region in a regime of comparatively lower thermochemical sensitivity.
+
+
+\begin{figure}[!ht]
+\centering
+\centering\includegraphics[width=0.5\textwidth]{figures/ch2/cell_num_exp.png}
+\caption{Comparison of numerical and experimental detonation cell sizes for all eleven cases considered, ordered by increasing $\epsilon$. Error bars on experimental values indicate the range of cell sizes reported across facilities, as discussed in Section~\ref{sec:mixture_selection}. Numerical cell sizes are shown as filled symbols.\todo{Regenerate cell\_num\_exp.png with Case 4: computed 1.0 cm (0.8--1.1 cm), measured 1.92 $\pm$ 0.48 cm; the current image shows ten cases.}}
+\label{fig:cell_size_comparison}
+\end{figure}
+
+
+The comparison of numerical and experimental cell sizes across all eleven cases is shown in Fig.~\ref{fig:cell_size_comparison}, ordered by increasing $\epsilon$. From Fig.~\ref{fig:cell_size_comparison}, it is clear that as $\epsilon$ increases the discrepancy between numerical and experimental detonation cell size increases. When $\epsilon \leq 6$, the numerical cell size agrees with the experimental data, however, beyond that the discrepancy keeps on increasing, and at highest $\epsilon$ (case 11), the numerical simulation predicts approximately 9--16 times smaller cells compared to experiments. Naturally the question arises, what is the mechanism responsible for this high variation of $\epsilon$?
+To investigate that, for three representative cases,the sensitivity of reaction rates on the induction length is obtained using a "brute force" method.  The sensitivity coefficient of induction length ($c_{\Delta_i}$) is defined as - 
+\begin{equation}
+    c_{\Delta_i} = \frac{ln(\Delta_{i,2})-ln(\Delta_{i,1})}{ln(k2)-ln(k1)}
+\end{equation}
+
+where, $\lambda_{i,2}$ and $\lambda_{i,1}$ are the induction length obtained by using reaction rate $k1$ and $k1$; where $k2=2k_0$ and $k1=0.5k_0$; $k_0$ being the nominal reaction rate constant.
+
+
+\begin{figure}[!ht]
+\centering
+\centering\includegraphics[width=0.5\textwidth]{figures/ch2/sensitivity.png}
+\caption{Sensitivity coefficients of the induction length $\Delta_i$ to the rate constants of the seven most influential elementary reactions for the preheated (a, case 3, $\epsilon = 5.87$), stoichiometric (b, case 6, $\epsilon = 7.84$), and lean (c, case 11, $\epsilon = 35.97$) mixtures at a nominal initial pressure of 1~bar. Positive coefficients indicate that an increase in the rate constant increases $\Delta_i$ (delays ignition), while negative coefficients indicate a decrease in $\Delta_i$ (promotes ignition).}
+\label{fig:sensitivity}
+\end{figure}
+
+The sensitivity of the induction length to the rate constants of the seven most influential elementary reactions is shown in Fig.~\ref{fig:sensitivity} for the preheated (case 3, panel a), stoichiometric (case 6, panel b), and lean (case 11, panel c) mixtures. In all three cases, the chain-branching reaction \ce{H} + \ce{O2} = \ce{O} + \ce{OH} exhibits the largest-magnitude sensitivity coefficient, consistent with its central role in generating the radical pool that drives ignition; an increase in this rate constant consumes \ce{H} and produces two radicals, \ce{O} and \ce{OH}, thereby accelerating ignition and shortening $\Delta_i$. For the preheated mixture (panel a), this reaction dominates the sensitivity spectrum with little competition from any other pathway, and the resulting low value of $\epsilon$ reflects an ignition process governed almost entirely by a single chain-branching channel. In the stoichiometric and lean mixtures (panels b and c), however, the chain-terminating reaction \ce{H} + \ce{O2}(+M) =\ce{HO2}(+M) emerges as an increasingly important competitor, with a sensitivity coefficient of opposite sign and comparable magnitude to that of \ce{H} + \ce{O2} = \ce{O} + \ce{OH}. This reaction consumes the same \ce{H} radical but produces the comparatively unreactive \ce{HO2} species, effectively trapping the radical and delaying ignition. Because both reactions draw on the same \ce{H} radical pool, they are placed in direct kinetic competition with one another, and an increase in one rate constant necessarily suppresses the effective flux through the other; this explains the opposing signs. It is precisely this competition between chain-branching and chain-terminating pathways, that governs the ignition sensitivity; the elevated values of $\epsilon$ observed for the stoichiometric and lean mixtures are a consequence of this sharpened competition, reflecting an ignition process that has become more sensitive to small perturbations in the underlying rate constants as the two pathways approach comparable influence. 
+
+
+
+\newpage
+Two representative cases are selected to illustrate the qualitative extremes of the cellular behavior observed: the preheated stoichiometric \ce{H2}/air case at 650~K (Case~3, $\epsilon = 5.87$), which resides in the low-$\epsilon$ regime, and the rich \ce{H2}/air case at $\phi = 3.3$ (Case~9, $\epsilon = 18.01$), which sits in the high-$\epsilon$ regime close to the sharp-gradient band identified in Fig.~\ref{fig:vn_states}.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{figures/ch2/cell_650.png}
+\caption{Cellular structure in stoichiometric \ce{H2}/air at 1~bar and 650~K (Case~3, $\epsilon = 5.87$). Formation of a single regular cell by the instability of the propagating detonation front.}
+\label{fig:cellular_structure_regular}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{figures/ch2/cell_phi3_3.png}
+\caption{Cellular structure in \ce{H2}/air at $\phi = 3.3$, 1~bar and 300~K (Case~9, $\epsilon = 18.01$). Formation of complex multiscale cellular structure by the instability of the propagating detonation front.}
+\label{fig:cellular_structure_irregular}
+\end{figure}
+
+
+
+
+For $\epsilon \lesssim 6$, numerical and experimental cell sizes are in good agreement across all cases considered. The preheated 650~K case (Case~3) is representative of this regime: the detonation front exhibits a well-organized cellular structure in which two triple points collide, forming a localized blast wave that generates an overdriven shock propagating into the fresh mixture. Counter-rotating vortices develop within the shear layer behind the overdriven front, forming a jet that locally reinforces the leading shock. As the overdriven region decays, the reaction zone temporarily decouples from the leading shock, forming a pocket of high-pressure unburned mixture that is subsequently consumed by transverse shocks from neighboring cells, re-establishing a strongly coupled detonation front. This cycle of cell formation is regular and periodic, producing well-defined triple-point tracks on the numerical soot foil with a characteristic spacing in quantitative agreement with the experimental range of 0.40--0.50~cm reported for this mixture (Fig.~\ref{fig:cellular_structure_regular}).
+
+As $\epsilon$ increases beyond $\approx 6$, the numerical cell sizes progressively underpredict experimental values, with the discrepancy growing monotonically with $\epsilon$ and the largest discrepancies observed for lean \ce{H2}/air at atmospheric conditions (Case~11, $\epsilon = 35.97$) and steam-diluted stoichiometric \ce{H2}/air (Cases~8 and 10). The rich \ce{H2}/air case at $\phi = 3.3$ (Case~9) is representative of this high-$\epsilon$ regime: the detonation front exhibits a wide range of structure, with large pockets of unburned fuel that form and are partially ignited by colliding transverse shocks. Discrete isolated portions of fuel remain unburnt and undergo diffusive burning at a later stage. The forward blast from rapid burning at transverse shock collision is more violent than in the regular case, producing an extremely small cellular structure in its wake. Strong transverse shocks are generated, visible as extended darker regions on the soot foil. This quasi-failure and reignition cycle produces a multiscale cellular structure on the numerical soot foil that is qualitatively consistent with experimental observations of sub-cellular structure in fuel-rich \ce{H2}/air mixtures; yet the characteristic dominant cell scale is smaller than experimental measurements by factors ranging from approximately two at moderate $\epsilon$ to more than an order of magnitude at the highest $\epsilon$ values considered (Fig.~\ref{fig:cellular_structure_irregular}).
+
+The pattern established across the eleven cases is clear and reproducible: numerical simulations with state-of-the-art multi-step chemical kinetics reproduce experimental detonation cell sizes for low-$\epsilon$ mixtures but systematically and progressively underpredict them as $\epsilon$ increases. This $\epsilon$-dependent failure is the central finding of the survey and the target of the differential diagnosis presented in the sections that follow. The remainder of this chapter examines, in turn, whether this discrepancy can be attributed to numerical or geometric factors in the simulation setup (Section~\ref{sec:diagnosis_numerical}), or to physical modeling assumptions in the governing equations and chemistry
+(Section~\ref{sec:diagnosis_physical}).
+
+\section{Differential Diagnosis I: Numerical and Geometric Factors}
+\label{sec:diagnosis_numerical}
+
+The systematic underprediction of detonation cell size identified in Section~\ref{sec:discrepancy_epsilon} could, in principle, originate from several sources: inadequate numerical resolution, sensitivity to the initiation procedure, insufficient propagation distance, geometric confinement of the computational domain, or the inherent restriction of two-dimensional modeling. Each of these factors is examined in turn below through controlled numerical experiments, in which a single parameter is varied while all others are held fixed. All studies in this section are performed for stoichiometric \ce{H2}/air at 1~bar and 298~K (Case~6, $\epsilon = 7.84$) unless otherwise noted, as this mixture exhibits a clear and persistent discrepancy between simulated and experimental cell sizes and is therefore a stringent test of each candidate factor.
+
+\subsection{Effect of Numerical Resolution}
+\label{sec:resolution}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{figures/ch2/resolution.png}
+\caption{Characteristic detonation length scales ($\Delta_i$, $\Delta_r$) behind the detonation front as a function of shock overdrive $D/D_{CJ}$ for four grid resolutions (panel a), and numerical soot foils at the corresponding resolutions for stoichiometric \ce{H2}/air at 1~bar, 298~K (panels b--e).}
+\label{fig:resolution_scales}
+\end{figure}
+
+The sensitivity of the cellular structure to numerical resolution is examined by varying the grid cell size $\Delta x$ across four values: 78~$\mu$m, 20~$\mu$m, 5~$\mu$m, and 1~$\mu$m, corresponding to approximately 2.5, 10, 40, and 160 cells per ZND induction length $\Delta_i$ at the CJ state, respectively. Figure~\ref{fig:resolution_scales} shows the characteristic length scales $\Delta_i$ and $\Delta_r$ behind the detonation front as a function of shock overdrive $D/D_{CJ}$ for each resolution, alongside the corresponding numerical soot foils.
+
+A critical feature of the detonation structure is that both $\Delta_i$ and $\Delta_r$ decrease steeply with increasing shock overdrive; at $D/D_{CJ} = 1.4$, $\Delta_i$ is reduced to approximately 7\% of its ZND value, from 215~$\mu$m at the CJ point to approximately 15~$\mu$m. This means that a grid resolving the ZND induction length with 40 cells ($\Delta x = 20~\mu$m) provides fewer than one cell per induction length behind a moderately overdriven front, leaving the ignition dynamics in those regions entirely unresolved.
+
+At $\Delta x = 78~\mu$m, the ZND induction length is resolved by only approximately 2.5 cells and $\Delta_r$ is underresolved; no cellular structure forms and the front propagates in a quasi-one-dimensional manner. At $\Delta x = 20~\mu$m, $\Delta_i$ is resolved with approximately 10 cells and $\Delta_r$ with approximately 2.5 cells at the CJ state, but both remain underresolved behind highly overdriven fronts ($D/D_{CJ} > 1.4$). Regular cellular structure with triple points and transverse shocks appears, but the ignition dynamics behind the Mach stem and newly formed triple points are entirely unresolved at these overdriven conditions. This leads to premature coupling of the shock and reaction zone, locking the front into an artificially fine cellular pattern, with a mean cell size of $\mu = 0.134$~cm ($\sigma = 0.018$~cm), a factor of approximately 4.5--13 below the experimental range of 0.60--1.78~cm for this mixture. At $\Delta x = 5~\mu$m, $\Delta_i$ is resolved with approximately 40 cells at the CJ state, and both $\Delta_i$ and $\Delta_r$ are adequately resolved behind the overdriven front, providing approximately 3 cells per induction length at $D/D_{CJ} = 1.4$. The mean cell size increases to $\mu = 0.308$~cm ($\sigma = 0.094$~cm), a factor of approximately 1.9--5.8 below the experimental range, and the pattern becomes irregular. At $\Delta x = 1~\mu$m, $\Delta_i$ is resolved with approximately 160 cells; the global cellular structure and degree of irregularity remain similar to the 5~$\mu$m case, with the mean cell size decreasing modestly to $\mu = 0.274$~cm ($\sigma = 0.092$~cm), approximately 11\% smaller than at $\Delta x = 5~\mu$m and still a factor of approximately 2.2--6.5 below experiment. Finer flow structures within cells, including shear layers behind transverse waves, become visible at this resolution, but the global cell spacing does not change. At the von Neumann state of this mixture (approximately 27~bar, 1538~K), the mean free path is approximately 0.02~$\mu$m, giving a Knudsen number $\text{Kn} \sim 0.02$ at the finest resolution considered; any further refinement would therefore fall outside the physical validity of the Navier--Stokes framework.
+
+The standard criterion of 40 cells per ZND $\Delta_i$ is therefore necessary to obtain a physically meaningful cellular structure free from resolution artifacts, but increasing resolution beyond this threshold does not recover experimental cell sizes. Resolving the overdriven-front length scales removes the artificially fine cellular pattern seen at coarser resolution, but it does not move the global cell size toward experimental values; it merely stabilizes it at a value that remains substantially below experiment. Insufficient numerical resolution is therefore excluded as the cause of the observed discrepancy.
+
+\subsection{Effect of Initiation Procedure}
+\label{sec:initiation}
+
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=\textwidth]{figures/ch2/initial.png}
+\caption{}
+\label{fig:initiation}
+\end{figure}
+
+Simulations are performed using sinusoidal perturbations of both small and large transverse wavenumber imposed on the initial ZND profile, for two mixtures: stoichiometric \ce{H2}/air at 1~bar, 650~K (Case~3, regular) and rich \ce{H2}/air at $\phi = 3.3$, 1~bar, 300~K (Case~9, irregular). The resulting cellular structures are shown in Fig.~\ref{fig:initiation}.
+
+In the 650~K case, the small-wavenumber initialization produces no cellular structure in the upper half of the domain and extremely small cells in the lower half initially; cellular structure spanning the full domain emerges after approximately $7\lambda_\text{exp}$ of propagation. The large-wavenumber initialization produces extremely small cells immediately as the perturbation collapses, which subsequently grow as the front relaxes. Both initializations converge to a statistically stationary state after approximately $30\lambda_\text{exp}$, with a mean cell size of $\mu = 0.399$~cm ($\sigma = 0.005$~cm); the near-identical statistics across both panels confirm that the long-time cellular structure is independent of the initialization. This mean cell size lies at the lower bound of the experimental range of 0.40--0.50~cm reported for this mixture. In the $\phi = 3.3$ case, the cellular structure differs between the two initializations at early times but converges after approximately $10\lambda_\text{exp}$ to a statistically stationary state in both cases. The small-wavenumber initialization yields $\mu = 1.014$~cm ($\sigma = 0.206$~cm) and the large-wavenumber initialization yields $\mu = 0.959$~cm ($\sigma = 0.311$~cm), a difference of approximately 5\% in the mean. Both remain a factor of approximately 7.5--14.7 below the experimental range of 7.58--14.10~cm for this mixture.
+
+The convergence length, approximately $30\lambda_\text{exp}$ for the regular mixture and approximately $10\lambda_\text{exp}$ for the irregular mixture, is short relative to the total propagation distance of $40\lambda_\text{exp}$ used in all production simulations, confirming that the cellular structures analyzed throughout this study reflect intrinsic detonation dynamics rather than transient initiation artifacts. The choice of initial perturbation is therefore excluded as a contributor to the observed discrepancy.
+
+\subsection{Effect of Domain Length}
+\label{sec:domain_length}
+
+The cellular structure is compared after propagation distances of $40\lambda_\text{exp}$ (4~m) and $80\lambda_\text{exp}$ (8~m) in a $4\lambda_\text{exp}$-wide 2D channel for lean \ce{H2}/air at 1~bar, 298~K (Case~11, $\epsilon = 35.97$), shown in Fig.~\ref{fig:domain_length}. This mixture is selected as it exhibits one of the largest discrepancies between simulated and experimental cell sizes across all cases considered, making it a stringent test of whether longer propagation distances can recover experimental values. At $40\lambda_\text{exp}$, the mean cell size is $\mu = 0.812$~cm ($\sigma = 0.266$~cm). At $80\lambda_\text{exp}$, the mean cell size is $\mu = 0.749$~cm ($\sigma = 0.239$~cm), a reduction of approximately 8\% relative to the shorter domain. Cell irregularity and overall morphology are similar between the two propagation lengths.
+
+Since the simulated cell size is a factor of approximately 9.4--15.6 smaller than the experimental range of 7.61--12.69~cm for this mixture, the propagation distance of $40\lambda_\text{exp}$ corresponds to approximately 600--800 simulated cell lengths, far exceeding what would be required for the cellular structure to reach a statistically stationary state. Any transient dynamics associated with the initiation procedure would have decayed over a small fraction of this distance, leaving no plausible mechanism by which further propagation could alter the stationary cell size. At both propagation lengths, the mean cell size remains a factor of approximately 9--17 below the experimental range. Domain length is therefore excluded as a controlling factor in the observed under-prediction.
+
+\subsection{Effect of Domain Width}
+\label{sec:domain_width}
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=0.45\textwidth]{figures/ch2/width.png}
+\caption{Detonation cell structure in stoichiometric \ce{H2}/air at 1~bar, 298~K in a 2D channel of width $0.75\lambda_\text{exp}$ (panel a), $1.00\lambda_\text{exp}$ (panel b), and $4.00\lambda_\text{exp}$ (panel c).}
+\label{fig:domain_width}
+\end{figure}
+
+The effect of domain width is investigated for stoichiometric \ce{H2}/air at 1~bar, 298~K (Case~6) across three channel widths: $0.75\lambda_\text{exp}$, $1.00\lambda_\text{exp}$, and $4.00\lambda_\text{exp}$, shown in Fig.~\ref{fig:domain_width}. The experimental cell size range for this mixture is 0.60--1.78~cm, with a mean of 1.21~cm. In the $0.75\lambda_\text{exp}$ channel, approximately 1.5--2.5 cells are observed across the channel height, with a mean cell size of $\mu = 0.393$~cm ($\sigma = 0.103$~cm), a factor of approximately 1.5--4.5 below the experimental range. In the $1.00\lambda_\text{exp}$ channel, the mean cell size decreases to $\mu = 0.302$~cm ($\sigma = 0.124$~cm), a factor of approximately 2.0--5.9 below experiment, with increased irregularity reflecting greater triple-point and transverse-wave interaction enabled by the wider domain. In the $4.00\lambda_\text{exp}$ channel, the cellular structure is significantly richer, with approximately 7--9 cells spanning the channel height and the pattern no longer geometrically constrained by the domain boundaries; however, the mean cell size plateaus at $\mu = 0.308$~cm ($\sigma = 0.092$~cm), virtually identical to the $1.00\lambda_\text{exp}$ case and still a factor of approximately 1.9--5.8 below the experimental range.
+
+The mean cell size decreases from $0.75\lambda_\text{exp}$ to $1.00\lambda_\text{exp}$, reflecting the removal of mode-locking artifacts, then plateaus, with only a 2\% change between the two wider channels despite a fourfold increase in domain width and a substantially richer cellular structure. This plateau indicates that the intrinsic cell size is no longer sensitive to geometric confinement beyond $1.00\lambda_\text{exp}$, and that the cellular dynamics are free to develop without mode-locking artifacts in the widest domain. Nevertheless, the plateau value remains a factor of approximately 1.9--5.8 below the experimental range, confirming that the underprediction is an intrinsic property of the simulation rather than a geometric confinement artifact. Domain width is therefore excluded as a controlling factor in the observed underprediction.
+
+\subsection{Effect of Domain Dimensionality}
+\label{sec:dimensionality}
+
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/ch2/3D_2D.png}
+    \caption{Effect of domain dimensionality on cellular structure in a regular mixture (stoichiometric \ce{H2}/air at 1~bar, 650~K, panels a,b) and an irregular mixture (stoichiometric \ce{H2}/air at 1~bar, 298~K, panels c,d).}
+    \label{fig:dimensionality}
+\end{figure}
+
+The effect of dimensionality is examined for two mixtures: stoichiometric \ce{H2}/air at 1~bar, 650~K (Case~3, regular) and stoichiometric \ce{H2}/air at 1~bar, 298~K (Case~6, irregular), shown in Fig.~\ref{fig:dimensionality}. The 3D domain matches the 2D channel length and height; the spanwise width is $1.00\lambda_\text{exp}$ for the regular case and $1.2\lambda_\text{exp}$ for the irregular case, approximately four times larger in each dimension than the characteristic cell scales predicted by 2D simulation, sufficient to avoid mode-locking.
+
+In the regular mixture, the 2D simulation produces sharp triple-point tracks and relatively regular cell boundaries. The 3D simulation produces a different morphology: cell boundaries are less sharply defined, reflecting more complex triple-point interactions, and regular transverse banding is visible in the spanwise direction, consistent with out-of-plane transverse shock collisions with the wall. Despite these morphological differences, both 2D and 3D simulations show approximately 4 cells across the domain height. In the irregular mixture, the 2D simulation yields $\mu = 0.308$~cm ($\sigma = 0.092$~cm), a factor of approximately 1.9--5.8 below the experimental range of 0.60--1.78~cm. The 3D simulation yields $\mu = 0.274$~cm ($\sigma = 0.065$~cm), approximately 11\% smaller than the 2D mean and with a narrower distribution, indicating a more regular cellular structure in 3D, consistent with previous studies. Cell boundaries are more diffuse in 3D relative to 2D, reflecting spanwise motion of triple points. In both dimensionalities, cell sizes remain substantially below experimental values.
+
+Three-dimensional simulations produce morphologically distinct cellular structures relative to 2D, with more complex triple-point interactions, spanwise transverse wave dynamics, and a narrower cell size distribution. However, the mean cell size changes by only approximately 11\% between 2D and 3D, and both remain a factor of approximately 1.9--6.5 below the experimental range. The persistent underprediction in both dimensionalities rules out the dimensional restriction of 2D calculations as a contributor to the discrepancy.
+
+Taken together, variations in numerical resolution, initiation procedure, domain length, domain width, and domain dimensionality all fail to account for the observed underprediction of detonation cell size. The origin of the discrepancy therefore lies beyond numerical and geometric factors, and must be sought in the physical modeling assumptions of the simulations, as examined in Section~\ref{sec:diagnosis_physical}.
+
+% \section{Differential Diagnosis II: Physical Modeling Assumptions}
+% \label{sec:diagnosis_physical}
+
+% Having established in Section~\ref{sec:diagnosis_numerical} that numerical and geometric factors cannot account for the observed underprediction of detonation cell size, attention is now turned to physical modeling assumptions. Three candidates are examined: wall boundary conditions, the choice of chemical kinetic mechanism, and vibrational non-equilibrium effects.
+
+\subsection{Effect of Wall Boundary Conditions}
+\label{sec:wall_bc}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/ch2/heatloss.png}
+    \caption{Effect of wall losses on cellular structure in \ce{H2}/air at 1~atm, 650~K, $\phi = 1.0$ (panels a,b) and 1~atm, 300~K, $\phi = 3.3$ (panels c,d). Soot foils from 2D simulations with adiabatic slip walls (panels b,d) and 3D simulations in thin rectangular channels with isothermal no-slip walls (panels a,c).}
+    \label{fig:wall_bc}
+\end{figure}
+
+
+Heat and momentum losses through the channel walls are always present in experiments, and their effect on cell size is examined here by comparing adiabatic slip-wall two-dimensional simulations against three-dimensional simulations in thin rectangular channels with isothermal (300~K) no-slip walls. The effect of wall losses is examined for two mixtures: stoichiometric preheated \ce{H2}/air at 1~atm, 650~K ($\phi = 1.0$, Case~3) and rich \ce{H2}/air at 1~atm, 300~K ($\phi = 3.3$, Case~9), shown in Fig.~\ref{fig:wall_bc}. The 3D channel height matches the 2D case; the spanwise width is $\lambda_\text{exp}/4$ for the preheated case and $\lambda_\text{exp}/50$ for the rich case, chosen to maximize wall-loss effects by minimizing the channel cross-section relative to the cell size.
+
+Wall losses produce a front velocity deficit of 11\% in the preheated case and 13\% in the rich case, placing both near the detonation failure limit and representing the maximum wall loss a self-sustaining detonation can tolerate. For the rich \ce{H2}/air case, the 2D adiabatic simulation yields $\mu = 1.014$~cm ($\sigma = 0.206$~cm), while the 3D isothermal no-slip simulation yields $\mu = 2.920$~cm ($\sigma = 1.125$~cm), an increase by a factor of approximately 2.9 due to wall losses. The large $\sigma$ in the 3D case reflects the highly irregular structure and local regions of detonation failure induced by near-limit wall losses. Despite this increase, the 3D mean cell size remains a factor of approximately 2.6--4.8 below the experimental range of 7.58--14.10~cm for this mixture.
+
+In the broader context of all cases considered, where discrepancies reach factors of up to 6--20 in the adiabatic simulations, a wall-loss correction of factor approximately 3 is insufficient to close the gap. Furthermore, the near-limit velocity deficits of 11\% and 13\% imposed here are far larger than those typical of the experimental facilities from which the compiled cell sizes are drawn; wall losses in those facilities would produce a smaller cell size increase than the factor of approximately 2.9 upper bound established here. Wall boundary conditions are therefore excluded as a sole controlling factor in the observed underprediction.
+
+
+
+
+\section{Differential Diagnosis II: Physical Modeling Assumptions}
+\label{sec:diagnosis_physical}
+
+Having excluded all numerical, geometric, and boundary condition factors in Section~\ref{sec:diagnosis_numerical}, attention is now turned to the physical modeling assumptions underpinning the simulations. Two candidates are examined: vibrational non-equilibrium effects and the choice of chemical kinetic mechanism.
+
+\subsection{Vibrational Non-Equilibrium}
+\label{sec:vne}
+
+Behind a strong detonation shock, the vibrational relaxation timescale of diatomic species, principally \ce{N2} and \ce{O2}, can be comparable to the ignition delay time, calling into question the validity of the thermodynamic equilibrium assumption underpinning conventional detailed kinetics. Translational modes require tens of collisions to equilibrate, rotational modes on the order of hundreds, but vibrational energy modes require around 10,000 collisions~\cite{candler2018nonequilibrium}. The ratio $\tau_{ign}/\tau_{vib}$, where $\tau_{vib}$ is the vibrational relaxation timescale estimated using the Millikan--White model, is used here as a diagnostic for the potential importance of vibrational non-equilibrium (VNE) effects. If $\tau_{ign}/\tau_{vib} \lesssim 1$, vibrational modes may not have fully equilibrated before ignition occurs, and the standard thermal equilibrium assumption may introduce error into the computed ignition delay. The $\tau_{ign}/\tau_{vib}$ ratio is examined across three independent parametric variations: preheat temperature, equivalence ratio, and steam dilution. In each case, the ratio is presented alongside the corresponding numerical soot foils, allowing a direct comparison between the predicted importance of VNE and the observed simulation--experiment discrepancy.
+
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{figures/ch2/VNE_preheat.png}
+\caption{Ratio of induction timescale to vibrational relaxation timescale $\tau_{ign}/\tau_{vib}$ at different front overdrive (panel a) and numerical soot foils for stoichiometric \ce{H2}/air at 1~bar at 298~K (Case~6, panel b), 373~K (Case~5, panel c), and 650~K (Case~3, panel d).}
+\label{fig:vne_preheat}
+\end{figure}
+
+\textit{Effect of preheat temperature.} Figure~\ref{fig:vne_preheat} shows $\tau_{ign}/\tau_{vib}$ for \ce{N2} and \ce{O2} behind shocks of varying overdrive for stoichiometric \ce{H2}/air at 1~bar and three freestream temperatures, 298~K, 373~K, and 650~K, i.e., Cases~6, 5, and~3. As freestream temperature increases, the ratio decreases, indicating a stronger predicted VNE effect. The corresponding soot foils yield mean cell sizes of $\mu = 0.308$~cm ($\sigma = 0.094$~cm) at 298~K, $\mu = 0.353$~cm ($\sigma = 0.049$~cm) at 373~K, and $\mu = 0.399$~cm ($\sigma = 0.005$~cm) at 650~K. The experimental values for these conditions are 0.60--1.78~cm with a mean of 1.21~cm (298~K), 0.70~cm (373~K), and 0.40--0.50~cm (650~K), giving discrepancy factors of approximately 1.9--5.8 (3.9 relative to the mean), approximately 2.0, and 1.0--1.3 (1.1 relative to the mean of 0.45~cm), respectively. The progressive collapse of $\sigma$ from 0.094 to 0.005~cm indicates that the cellular structure becomes increasingly regular as preheat temperature increases. Critically, the VNE timescale analysis predicts that non-equilibrium effects should strengthen with increasing temperature, yet the simulation--experiment discrepancy monotonically decreases over the same range; the trend predicted by the timescale analysis is therefore opposite to the observed discrepancy trend.
+
+
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{figures/ch2/VNE_phi.png}
+\caption{Ratio of induction timescale to vibrational relaxation timescale $\tau_{ign}/\tau_{vib}$ at different front overdrive (panels a--d) and numerical soot foils for \ce{H2}/air at 1~bar with $\phi = 0.5$ at 298~K (Case~11, panel e), $\phi = 1.0$ at 298~K (Case~6, panel f), $\phi = 2.4$ at 300~K (Case~7, panel g), and $\phi = 3.3$ at 300~K (Case~9, panel h).}
+\label{fig:vne_phi}
+\end{figure}
+
+\textit{Effect of equivalence ratio.} Figure~\ref{fig:vne_phi} shows $\tau_{ign}/\tau_{vib}$ across equivalence ratios $\phi = 0.5$, 1.0, 2.4, and 3.3 at 1~bar and 298--300~K, i.e., Cases~11, 6, 7, and~9. The timescale analysis predicts a non-monotonic VNE effect: weak in the lean mixture, strongest near stoichiometric, and reduced in rich mixtures as \ce{H2} mass fraction increases and \ce{N2}/\ce{O2} mass fractions decrease. The corresponding soot foils yield mean cell sizes of $\mu = 0.812$~cm ($\sigma = 0.266$~cm) at $\phi = 0.5$, $\mu = 0.308$~cm ($\sigma = 0.094$~cm) at $\phi = 1.0$, $\mu = 0.659$~cm ($\sigma = 0.167$~cm) at $\phi = 2.4$, and $\mu = 1.014$~cm ($\sigma = 0.206$~cm) at $\phi = 3.3$. Compared to experimental values of 7.61--12.69~cm, 0.60--1.78~cm, 2.40--5.00~cm, and 7.58--14.10~cm respectively, the discrepancy factors are approximately 9.4--15.6, approximately 1.9--5.8, approximately 3.6--7.6, and approximately 7.5--13.9, exhibiting a non-monotonic pattern with $\phi$. The predicted non-monotonic VNE effect, weak at $\phi = 0.5$, peaking near $\phi = 1.0$, and reduced at higher $\phi$, does not correspond to the observed discrepancy pattern, which is largest at $\phi = 0.5$, smallest at $\phi = 1.0$, and large again at $\phi = 3.3$.
+
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{figures/ch2/VNE_steam.png}
+\caption{Ratio of induction timescale to vibrational relaxation timescale $\tau_{ign}/\tau_{vib}$ at different front overdrive (panel a) and numerical soot foils for stoichiometric \ce{H2}/air at 1~bar, 373~K with 0\% (Case~5, panel b), 10\% (Case~8, panel c), and 20\% (Case~10, panel d) steam dilution.}
+\label{fig:vne_steam}
+\end{figure}
+
+\textit{Effect of steam dilution.} Figure~\ref{fig:vne_steam} shows $\tau_{ign}/\tau_{vib}$ for stoichiometric \ce{H2}/air at 1~bar, 373~K with 0\%, 10\%, and 20\% steam dilution, i.e., Cases~5, 8, and~10. Due to the large collisional cross-section of \ce{H2O}, increasing steam content reduces $\tau_{vib}$, raising the $\tau_{ign}/\tau_{vib}$ ratio and predicting a reduced VNE effect with increasing dilution. The corresponding soot foils yield mean cell sizes of $\mu = 0.353$~cm ($\sigma = 0.049$~cm) at 0\% dilution, $\mu = 0.793$~cm ($\sigma = 0.413$~cm) at 10\% dilution, and $\mu = 1.378$~cm ($\sigma = 0.417$~cm) at 20\% dilution. Compared to experimental values of 0.70~cm, 2.80~cm, and 16.41~cm respectively, the discrepancy factors are approximately 2.0, approximately 3.5, and approximately 11.9, growing monotonically with steam content despite the predicted reduction in VNE influence.
+
+In all three parametric variations, the trend in the observed simulation--experiment discrepancy is inconsistent with the trend predicted by the $\tau_{ign}/\tau_{vib}$ timescale analysis. The absence of a consistent correlation between the predicted VNE importance and the observed discrepancy across three independent parametric variations indicates that vibrational non-equilibrium, in isolation, cannot be the primary physical mechanism responsible for the underprediction of detonation cell size. These results do not preclude a partial role for VNE, but establish that it is insufficient as a sole explanation.
+
+\subsection{Effect of Chemical Kinetic Mechanism}
+\label{sec:mechanism}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{figures/ch2/UCSD.png}
+\caption{Comparison of cell size in 2D detonation obtained with UCSD (panels a, c) and FFCM1 (panels b, d) for lean \ce{H2}/air at 1~atm, 300~K (panels a, b) and stoichiometric \ce{H2}/\ce{O2} at 0.16~bar, 293~K (panels c, d).}
+\label{fig:mechanism}
+\end{figure}
+
+The sensitivity of the detonation cell size to the chemical kinetic mechanism is examined by comparing results obtained with FFCM1~\cite{smith2016foundational} and the UCSD mechanism~\cite{sandiego2016} for two mixtures: lean \ce{H2}/air at 1~atm, 300~K (Case~11, $\epsilon = 35.97$) and stoichiometric \ce{H2}/\ce{O2} at 0.16~bar, 293~K (Case~2, $\epsilon = 5.75$), shown in Fig.~\ref{fig:mechanism}. These two cases are selected to probe mechanism sensitivity at both high and low $\epsilon$, spanning the range where discrepancy is large and where agreement with experiment is observed.
+
+For lean \ce{H2}/air at 1~atm, 300~K, both mechanisms produce qualitatively similar cellular structures characterized by extremely small cells with large quasi-failure and re-ignition regions. For stoichiometric \ce{H2}/\ce{O2} at 0.16~bar, 293~K, both mechanisms again produce similar cellular structures; the UCSD mechanism produces slightly more irregular cells despite a lower effective activation energy ($\epsilon = 5.02$) compared to FFCM1 ($\epsilon = 5.40$)\todo{Both values are on the older basis; FFCM1 gives 5.75 in Table~\ref{tab:mixture_conditions}. Recompute the UCSD value on the same basis.}, suggesting that $\epsilon$ at the VN state alone may not uniquely characterize cell regularity, a question that warrants further investigation but does not alter the present conclusion.
+
+Both FFCM1 and UCSD produce quantitatively similar cell sizes and qualitatively similar cellular morphologies for both mixtures tested, indicating that the discrepancy is not sensitive to the specific choice of detailed hydrogen kinetic mechanism. Since virtually all published hydrogen mechanisms yield similar ZND solution structure, the results obtained with FFCM1 are representative of the broader class of existing hydrogen kinetic models. Mechanism choice is therefore excluded as the primary source of the observed discrepancy, though the possibility that no existing mechanism is adequately calibrated for the simultaneous extremes of pressure and temperature present behind a detonation front cannot be ruled out.
+
+\section{Summary}
+\label{sec:ch2_summary}
+
+We now answer the four questions posed in Section~\ref{sec:ch2_intro}.
+
+\textit{Q2.1.} At a fixed induction length, $\epsilon$ is the dominant control: increasing it produces smaller and more irregular cells at every $\gamma$, with the transition from regular to irregular structure at $\epsilon \approx 6$--8. The role of $\gamma$ is secondary, and its effect on the cell size reverses sign near $\epsilon \approx 6$--7 (Section~\ref{sec:governing_parameters}). Between $\epsilon = 4$ and 14, the cell size decreases by a factor of $\approx 4.6$ at $\gamma = 1.1$ and $\approx 30$ at $\gamma = 1.4$. Since $\Delta_i$ was the same in all of these calculations, $\Delta_i$ alone cannot predict the cell size.
+
+\textit{Q2.2.} Within the hydrogen mixtures surveyed, the discrepancy grows with $\epsilon$. The computed cell size agrees with the measured one within its uncertainty at $\epsilon \lesssim 6$, the measured cells are larger by a factor of $\approx 2$ at $\epsilon \approx 6.7$--6.9, and by a factor of 3.5--12.5 for $\epsilon \gtrsim 7.8$ (Section~\ref{sec:discrepancy_epsilon}). This growth is not strictly monotonic, and the experimental biases inflate the measured values, but neither qualification can remove factors of this size.\todo{Computed cell sizes for Cases 1 and 2, and one statistic for all computed cell sizes (the Case 4 value is the review paper's average, the others are the chapter's mean $\mu$). Note also that Case 4 was computed in 2D with no-slip walls, unlike the adiabatic slip walls of the other cases; state this where its computed value is presented.}
+
+\textit{Q2.3.} No. Resolution, initiation, domain length and width, and dimensionality each change the mean cell size by at most $\approx 11\%$ (Section~\ref{sec:diagnosis_numerical}), against discrepancies of a factor of 3.5--12.5. Note, however, that 3D calculations were performed only in Cases~3 and~6.
+
+\textit{Q2.4.} Not individually. Wall losses increase the cell size by at most a factor of $\approx 2.9$ even at near-limit velocity deficits, the timescale estimates of vibrational non-equilibrium do not correlate with the discrepancy in any of the three series considered, and two different mechanisms produce similar cells (Section~\ref{sec:diagnosis_physical}). The last result shows that changing the mechanism cannot remove the discrepancy; it does not show that the mechanisms are correct.\todo{Quantify the FFCM1--UCSD difference in mean cell size.}
+
+These answers leave one central point open. The entire diagnosis relied on quantities evaluated at the von Neumann state of the ideal CJ detonation, namely $\epsilon$, $\Delta_i$, and $\tau_{ign}/\tau_{vib}$. At the same time, behind a front overdriven to $D/D_{CJ} = 1.4$ the induction length falls to $\approx 7\%$ of its ZND value (Section~\ref{sec:resolution}), and $\epsilon$ at the von Neumann state does not uniquely order the cell regularity (Section~\ref{sec:mechanism}). Which thermodynamic states does a multi-dimensional front actually sample, and how far are its combustion scales from the ZND description, even in a case in which the simulations agree with the experiment? We take up this question in Chapter~3, using Case~3. The competition between \ce{H + O2 = O + OH} and \ce{H + O2 (+M) = HO2 (+M)}, which the sensitivity analysis of Section~\ref{sec:discrepancy_epsilon} identified as the control on $\epsilon$, remains to be examined over that same range of states.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+% \begin{figure}[!ht]
+% \centering
+% %\includegraphics[width=\textwidth]{figures/dimensionality.png}
+% \caption{Effect of domain dimensionality on cellular structure in a regular mixture (stoichiometric \ce{H2}/air at 1~bar, 650~K, panels a, b) and an irregular mixture (stoichiometric \ce{H2}/air at 1~bar, 298~K, panels c, d).}
+% \label{fig:dimensionality}
+% \end{figure}
+
+
+
+
+
+

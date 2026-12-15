@@ -1,0 +1,20 @@
+Here are some comments about the various files included in this thesis template.
+
+preamble.tex:
+This file contains the usual things that are included in the preamble of a tex file. Update and modify this file as needed. I have imported various commonly used packages that one may use in writing mathematics. You can import additional packages and modify options of already imported packages as necessary.
+
+frontmatter.tex:
+This file inputs all the preliminary pages that are in the front of the dissertation. These include: Abstract, Title page, Copyright page, Advisory Committee page, and Acknowledgements. The format and layout of these pages has been set according to the required specifications. There should be no need to edit this file but everyone's case is different. If you do need to make changes, it should be straightforward. 
+
+abstract.tex, acknowledgments.tex, introduction.tex and appendix.tex:
+These files should be self-explanatory.
+
+references.bib:
+A sample .bib file for bibliography entries. 
+
+thesis.tex:
+This is the main root file that brings the entire project together. This is the file that you need to compile to produce an output. There are several macros in this file such as "\mytitle", "\myname", "\majoradvisor" etc. that should be updated as appropriate. Any additional chapter files that you write, import them in this file.
+
+thesis.pdf:
+A final pdf output file showing the final product.
+
