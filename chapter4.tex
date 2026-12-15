@@ -3,7 +3,36 @@
 %   \usepackage{array}
 %   \usepackage{mhchem}
 \newpage
-\chapter{}
+\chapter{Kinetic and Experimental Uncertainty}
+\label{ch:kinetics}
+
+\todo{Opening section with motivation and the chapter questions Q4.1--Q4.3, following the pattern of Chapters~\ref{ch:discrepancy} and~\ref{ch:lagrangian}.}
+
+\section{Reactions Controlling the Induction Length}
+\label{sec:sensitivity}
+
+We showed in Chapter~\ref{ch:lagrangian} that ignition in a detonation front takes place over a broad region of the thermochemical state space, so that the chemical model must be accurate over that entire region. Before asking how well the chemistry is known there, we must first ask a narrower question: which elementary reactions control ignition, and thus $\epsilon$, in the mixtures in which the simulations fail?
+
+In order to answer this question, we computed the sensitivity of the ZND induction length to the rate constants of the individual reactions in FFCM1, using a brute-force method. Each rate constant was multiplied in turn by factors of 2 and 0.5, and the sensitivity coefficient was defined as
+%
+\begin{equation}
+c_{\Delta_i} = \frac{\ln \Delta_{i}(k_2) - \ln \Delta_{i}(k_1)}{\ln k_2 - \ln k_1}, \qquad k_2 = 2k_0, \quad k_1 = 0.5k_0.
+\label{eq:sensitivity}
+\end{equation}
+%
+Here, $k_0$ is the nominal rate constant of the reaction, and $\Delta_i(k)$ is the ZND induction length obtained when that rate constant is set to $k$, with all other rate constants held at their nominal values. A positive coefficient thus means that an increase of the rate constant lengthens the induction zone and delays ignition, while a negative coefficient means that it shortens the induction zone and promotes ignition.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.5\textwidth]{figures/ch2/sensitivity.png}
+\caption{Sensitivity coefficients of the ZND induction length $\Delta_i$ to the rate constants of the seven most influential elementary reactions for the preheated stoichiometric mixture (a; Case~3, $\epsilon = 5.87$), the stoichiometric mixture at 298~K (b; Case~6, $\epsilon = 7.84$), and the lean mixture (c; Case~11, $\epsilon = 35.97$), all \ce{H2}/air at a nominal initial pressure of 1~bar. Positive coefficients indicate that an increase in the rate constant increases $\Delta_i$ (delays ignition); negative coefficients indicate that it decreases $\Delta_i$ (promotes ignition).}
+\label{fig:sensitivity}
+\end{figure}
+
+Figure~\ref{fig:sensitivity} shows the sensitivity coefficients of the seven most influential reactions for three cases of Chapter~\ref{ch:discrepancy} that span the range of $\epsilon$: the preheated stoichiometric mixture (Case~3, panel a), in which the computed cell size agrees with the measured one, and the stoichiometric and lean mixtures at 298~K (Cases~6 and~11, panels b and c), in which the computed cells are too small. It can be seen that in all three cases the chain-branching reaction \ce{H + O2 = O + OH} has the largest sensitivity coefficient in magnitude. This is consistent with its central role in building the radical pool that drives ignition: the reaction consumes one \ce{H} atom and produces two radicals, \ce{O} and \ce{OH}, so that increasing its rate accelerates ignition and shortens $\Delta_i$. In the preheated mixture (panel a), this reaction dominates the sensitivity spectrum with little competition from any other pathway, and the low value of $\epsilon$ reflects an ignition process governed almost entirely by a single chain-branching channel. In contrast, in the stoichiometric and lean mixtures at 298~K (panels b and c), the chain-terminating reaction \ce{H + O2 (+M) = HO2 (+M)} emerges as an increasingly important competitor, with a sensitivity coefficient of opposite sign and comparable magnitude. This reaction consumes the same \ce{H} atom but produces the comparatively unreactive \ce{HO2}, which effectively traps the radical and delays ignition. Since both reactions draw on the same pool of \ce{H} atoms, they are in direct competition: an increase of one rate constant suppresses the flux through the other, which explains the opposite signs of their coefficients.
+
+This shows that the elevated values of $\epsilon$ in the mixtures in which the simulations fail are a consequence of this sharpened competition between chain branching and chain termination: as the two pathways approach comparable influence, ignition becomes increasingly sensitive to small perturbations of the underlying rate constants. We emphasize, however, that these sensitivities were evaluated for the ZND solution, i.e., along the trajectory of a parcel that starts at the von Neumann state, which Chapter~\ref{ch:lagrangian} showed does not describe ignition in the front. Does the same competition control ignition over the states that the front actually samples, which in 3D extend to 380~bar and 4750~K?\todo{If possible, evaluate the sensitivity coefficients at representative pressure--temperature states taken from the joint PDFs of Chapter~\ref{ch:lagrangian}; otherwise state this as a limitation.} In either case, it is these two reactions whose rates must be known accurately for the simulations to predict the detonation structure, and the remainder of this chapter examines how well they are known.
+
 \subsection{Three-body reaction: H + O\textsubscript{2} + M $\rightarrow$ HO\textsubscript{2} + M}
 \label{sec:ho2m}
 
