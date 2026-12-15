@@ -1,166 +1,103 @@
-% Add to preamble if not already present:
-%   \usepackage{booktabs}
-%   \usepackage{array}
-%   \usepackage{mhchem}
-\newpage
-\chapter{}
-\subsection{Three-body reaction: H + O\textsubscript{2} + M $\rightarrow$ HO\textsubscript{2} + M}
-\label{sec:ho2m}
+\chapter{Lagrangian Analysis of Combustion Scales}
+\label{ch:lagrangian}
 
-Alongside the two-body chain-branching step discussed above, the termolecular recombination H + O\textsubscript{2} + M $\rightarrow$ HO\textsubscript{2} + M is the second reaction that governs the competition between chain branching and chain termination in hydrogen combustion and detonation chemistry. At low temperature and/or high pressure, this reaction quenches radicals to HO\textsubscript{2} and suppresses ignition; at higher temperature or lower pressure, the branching step wins and the system ignites rapidly. Because the reaction is termolecular, its rate depends on temperature, pressure, and the identity of the third body M, with collision efficiencies that vary by more than an order of magnitude between bath gases; this makes it, together with the branching reaction, one of the two most consequential and most scrutinized elementary rates in H\textsubscript{2}/O\textsubscript{2} kinetics.
+\todo{Opening footnote stating that this chapter is based on the paper by A.~Ghosh, S.~S.~Dammati, Y.~Kozak, and A.~Y.~Poludnenko, ``Lagrangian analysis of combustion scales in gaseous hydrogen-air detonations'' (Proceedings of the Combustion Institute, 2026), and the author's contribution to it. Per the paper's authorship statement, the simulations were performed by S.~S.~Dammati, the solver was developed by S.~S.~Dammati and Y.~Kozak, and the author analyzed the data and wrote the manuscript. Wording to be confirmed with the advisor and the publisher's reuse policy.}
 
-The standard representation of this reaction has, for two decades, been built around the Troe falloff formalism. The earliest high-pressure, high-temperature dataset, extending shock-tube measurements to 57 to 120 atm and 1260 to 1376 K using OH laser absorption, anchored the GRI-Mech family of mechanisms for two decades \cite{davidson1996}; its combined systematic uncertainty is now understood to be closer to 25 to 30 percent rather than the originally quoted 10 percent, once mechanism-dependent bias and an unaccounted falloff correction are included \cite{yang2020}. The first complete, first-principles Troe parametrization for this reaction, built from an improved ab initio potential energy surface and RRKM/SACM theory, followed shortly after \cite{troe2000}, and direct mapping of the falloff curve to 152 bar for Ar, N\textsubscript{2}, and H\textsubscript{2}O extended this picture to elevated pressure, establishing collision-efficiency ratios near 1.8 (N\textsubscript{2}/Ar) and 23 (H\textsubscript{2}O/Ar) at 1200 K \cite{bates2001}. The definitive room-temperature database across seven bath gases was established next \cite{michael2002}, and a two-dimensional master equation tracking angular momentum explicitly extended the theoretical treatment up to 3000 K \cite{sellevag2008}. Together, these studies fixed the Troe form, a bath-gas-specific $k_0$, a shared $k_\infty$, and a centering parameter $F_{\mathrm{cent}}$, as the standard representation of H + O\textsubscript{2} + M in combustion codes.
+\section{Motivation and Questions}
+\label{sec:ch3_intro}
 
-This representation carries three distinct limitations, one in its functional form, one in how it is extended to gas mixtures, and one in what it physically assumes about the third body. First, the Troe form imposes a single, fixed falloff shape and a single, temperature-independent $F_{\mathrm{cent}}$, fitted globally across the available data; the true, master-equation-predicted falloff is broader ($F_{\mathrm{cent}} \approx 0.67$ to $0.72$) than Troe's original value of 0.5 \cite{sellevag2008}, both RRKM and Troe forms under-predict the rate above roughly 100 bar \cite{bates2001}, and even bath-gas-specific Troe fits derived directly from a master-equation model reproduce that model's own $k(T,P)$ to only about 23 percent across 500 to 3000 K \cite{leiburke2019cnf}, a shape mismatch rather than experimental scatter. Second, and more consequentially, extending a pure-bath-gas Troe fit to a mixture such as H\textsubscript{2}O/Ar requires an assumed mixture rule, and the two assumptions almost universally used for this, that the experiment sits in the strict low-pressure limit and that the mixture rate is a mole-fraction-weighted linear combination of pure-gas rates at the same absolute pressure (the classic linear mixture rule, LMR,P), were shown by master-equation calculations to introduce systematic errors of roughly 5, 10--15, and 30 percent from the low-pressure-limit assumption alone, and roughly 5, 15--20, and 40--45 percent from the mixture-rule assumption, at conditions representative of Michael et al. (296 K, 5 Torr), Ashman and Haynes (800 K, 1 atm), and Shao et al. (1200 K, 15 atm), respectively \cite{leiburke2019cnf}. These two errors compound to roughly 50 percent in the reported low-pressure-limit rate constant for H\textsubscript{2}O, and, critically, are invisible within the experimental pressure range itself, for example differing by only about 8 percent between 16.8 and 32.5 atm at 1200 K for Ar, so that no amount of improved precision at fixed conditions can reveal them \cite{leiburke2019cnf}. Third, and conceptually separate from either representational issue, the Troe form treats M as an inert collision partner; in reacting flows, a substantial fraction of vibrationally excited HO\textsubscript{2}** complexes instead react directly with radicals (H, O, OH) rather than being collisionally stabilized, a chemically termolecular pathway absent from any inert-bath-gas Troe fit and from standard mechanisms \cite{burke2017}.
+We showed in Chapter~\ref{ch:discrepancy} that the failure of simulations to reproduce the cell size of hydrogen detonations is neither a numerical artifact nor a consequence of the geometry or boundary conditions of the calculations. At the same time, the entire diagnosis of that chapter relied on quantities evaluated at the von Neumann state of the ideal CJ detonation, and two observations made there suggested that such a description is incomplete. This led to the question with which Chapter~\ref{ch:discrepancy} closed: which thermodynamic states does a multi-dimensional detonation front actually sample, and how far are its combustion scales from the ZND description, even in a case in which the simulations agree with the experiment? This chapter takes up that question.
 
-Of these three limitations, the mixture-rule error has proven the most tractable to correct. A linear mixture rule evaluated at the reduced pressure of the mixture rather than its absolute pressure (LMR-R), together with a more accurate but more data-intensive nonlinear counterpart (NMR-R), reproduces master-equation-calculated mixture rate constants for this reaction to within about 10 and 3 percent respectively, compared to errors of 30 to 60 percent or more for the classic linear mixture rule \cite{leiburke2019jpca,leiburke2019cnf}. This mixture rule was implemented directly in Cantera together with bath-gas-specific ab initio $k(T,P)$ from Klippenstein and temperature-dependent third-body efficiencies from Jasper, and validated against experiment for both H\textsubscript{2} and NH\textsubscript{3} combustion \cite{singal2024}: the pure-Ar and pure-H\textsubscript{2}O bath-gas limits bracket predicted ignition delay times and flame speeds by up to an order of magnitude, whereas the reduced-pressure mixture rule brings predictions into close agreement with measured ignition delay times, H\textsubscript{2}O species profiles, and laminar flame speeds for H\textsubscript{2}/O\textsubscript{2}/diluent mixtures, and resolves a long-standing overprediction of NH\textsubscript{3}/air flame speeds by showing that NH\textsubscript{3} is nearly as effective a collider as H\textsubscript{2}O (efficiencies of about 18 to 20 versus 22, respectively) despite being routinely assigned an efficiency of 1 in standard mechanisms \cite{singal2024}.
+The combustion scales of a detonation, in particular the time a fluid parcel needs to ignite after it is shocked and the distance it travels before it does so, directly affect its macroscopic properties, such as the direct-initiation energy, the cell size, and the conditions of quenching~\cite{crane2019isolating,ng2003direct,zhang2019investigation}. They therefore underpin both the design of detonation engines and the development of reduced-order descriptions, such as geometric models of the cellular structure~\cite{crane2021geometric}. The classical one-dimensional steady ZND theory~\cite{zel1940theory} provides a baseline estimate of these scales. It cannot, however, represent the intrinsic unsteadiness, spatial inhomogeneity, and cellular structure of a multi-dimensional detonation~\cite{gamezo1999formation,radulescu2007hydrodynamic}. In a multi-dimensional front, incident shocks, Mach stems, and transverse waves of various strengths interact with one another and produce a broad distribution of compression and ignition histories. Fluid parcels crossing the over-driven Mach stems may ignite far more rapidly than those traversing the under-driven parts of the front, while secondary interactions with transverse shocks can further accelerate or delay ignition relative to the primary post-shock state. Experiments have shown that a significant fraction of fluid parcels ignite faster than the ZND prediction even in regular detonations~\cite{frederick2023statistical}. The multi-dimensional mechanisms behind this, and their statistics, nevertheless remain poorly quantified, in particular under atmospheric and engine-relevant conditions. Direct measurements of the induction length by laser-induced fluorescence of nitric oxide have so far been limited to sub-atmospheric pressures of 18--25~kPa~\cite{chavez2023induction,chavez2023two,alicherif2024experimental}, and techniques based on planar laser Rayleigh scattering, which aim to image the internal structure of the detonation at atmospheric conditions, are still under development~\cite{rock2026application}.
 
-Table \ref{tab:ho2m_rates} summarizes the recommended low-pressure-limit rate constants by bath gas. The $T$ and $P$ ranges shown are Choudhary et al.'s own directly-measured conditions \cite{choudhary2019}, since theirs is the later study that extended Shao et al.'s lower-temperature dataset \cite{shao2018} with new high-temperature measurements for Ar, N\textsubscript{2}, and CO\textsubscript{2}; the quoted uncertainty for each bath gas is correspondingly quantified at a different pressure, because Choudhary et al. did not use the same pressure for every collider. The combined fits reported in the table are stated as valid down to 1000 K, extending below Choudhary et al.'s own measured range by incorporating Shao et al.'s lower-temperature data as well. Choudhary et al. did not measure H\textsubscript{2}O, so that row instead reflects Shao et al.'s conditions together with Michael et al.'s room-temperature anchor \cite{michael2002}. Both studies confirmed the reaction to be within about 1 percent of its low-pressure limit throughout these ranges (falloff is negligible below roughly 80 atm above 1000 K), which is why data taken at finite pressure are reported directly as pressure-independent $k_0$. The $\sim$50 percent figure attributed to H\textsubscript{2}O is not Shao et al.'s own quoted experimental uncertainty, which was 19 percent at their reported conditions; it is instead the compounded low-pressure-limit and mixture-rule uncertainty that Lei and Burke's master-equation re-analysis assigns to that same dataset at its representative condition of 1200 K and 15 atm \cite{leiburke2019cnf}. The residual uncertainty that remains after the mixture-rule and falloff corrections is no longer primarily methodological; it is fundamental, arising from the ab initio rate physics itself (roughly 20 to 25 percent for Ar and N\textsubscript{2}, and closer to 50 percent for H\textsubscript{2}O), compounded by the continued absence of experimental data above 100 bar for any bath gas and above roughly 1250 K for H\textsubscript{2}O, and by the still largely uncharacterized chemically termolecular pathways that make the effective third-body rate in a reacting flow depend on the local radical pool rather than on the bath gas composition alone.
+Simulations offer an alternative, but the way in which combustion scales are extracted from them matters. Most prior numerical studies inferred these scales from an Eulerian perspective, by averaging flow properties in a frame attached to the detonation front~\cite{gamezo1999formation,radulescu2007hydrodynamic}. Although this yields global trends, it cannot distinguish between fluid elements that traverse different parts of the cellular structure, let alone reconstruct their individual compression and ignition histories. In contrast, Lagrangian tracer particles follow the thermodynamic and chemical evolution of individual fluid parcels behind the front, and thus capture both the ignition history and the geometry of the trajectory before ignition. This information is inaccessible to an Eulerian analysis, which makes the Lagrangian approach a natural tool to quantify induction times and lengths in highly unsteady, shock-dominated flows.
 
-\begin{table}[htbp]
-\centering
-\caption{Recommended low-pressure-limit rate constants for H + O\textsubscript{2} + M $\rightarrow$ HO\textsubscript{2} + M, with the temperature and pressure conditions of the measurements underlying each fit. Units of $k_0$: cm\textsuperscript{6} mol\textsuperscript{-2} s\textsuperscript{-1}.}
-\label{tab:ho2m_rates}
-\begin{tabular}{@{}llllc@{}}
-\toprule
-M & Expression & $T$ range & $P$ range & Uncertainty \\
-\midrule
-Ar & $k_0 = 2.66\times10^{19}\,T^{-1.36}$ & 1495--2053 K & 11.8--16.2 atm$^{a}$ & 9\% \\
-N\textsubscript{2} & $k_0 = 2.25\times10^{21}\,T^{-1.95}$ & 1552--1908 K & 9.4--21.7 atm$^{a}$ & 23\% \\
-CO\textsubscript{2} & $k_0 = 2.23\times10^{18}\,T^{-0.79}$ & 1486--1688 K & 13.3--14.1 atm$^{a}$ & 28\% \\
-H\textsubscript{2}O & $k_{\mathrm{H_2O}}/k_{\mathrm{Ar}} \approx 23$ & 296--1300 K & 5 Torr--33 atm$^{b}$ & $\sim$50\% in $k_0$ \\
-\bottomrule
-\end{tabular}
+Prior Lagrangian analyses of detonations, however, have several limitations. Sow et al.~\cite{sow2023eulerian} showed that Eulerian and Lagrangian measurements of the reaction-zone scales are inconsistent, but they used simplified two-step kinetics. More recent studies with multi-step kinetics~\cite{watanabe2023analysis,watanabe2025lagrangian} considered \ce{H2} in pure \ce{O2} and in Ar-diluted \ce{O2} rather than in air, which is the relevant oxidizer for air-breathing engines. They also used resolutions of 30 cells per ZND induction length, which underpredicted the cell size relative to the experiments and can bias the distribution of combustion scales toward shorter values. Furthermore, these studies~\cite{van_beck_2024,watanabe2023lagrangian,watanabe2023analysis,watanabe2025lagrangian} mostly integrated the particle trajectories with first-order time integration and at most second-order spatial interpolation. Such low-order schemes are known to introduce numerical diffusion and large trajectory errors, in particular in shock-driven flows at high Reynolds and Mach numbers~\cite{kozak2019novel,kozak2020weno}. Finally, and most importantly, all of these studies were restricted to two dimensions, while real detonations are inherently three-dimensional, which significantly affects their combustion scales and stability~\cite{dammati2021dynamics,meagher2021cell}. As a result, the range of thermodynamic states accessed by the front, the role of secondary shocks and transverse waves in ignition, and the differences between the combustion scales in 2D and 3D remain incompletely characterized.
 
-\smallskip
-\footnotesize
-$^{a}$Choudhary et al.'s own measured range \cite{choudhary2019}; the fit itself is reported as valid down to 1000 K by incorporating Shao et al.'s lower-temperature data \cite{shao2018} as well.
-$^{b}$Not measured by Choudhary et al.; range combines Michael et al.'s room-temperature anchor at $\sim$5 Torr \cite{michael2002} with Shao et al.'s overall reported pressure range \cite{shao2018}.
-\normalsize
-\end{table}
+In order to address these gaps, we consider here the one case of Chapter~\ref{ch:discrepancy} at atmospheric pressure in which the computed cell size agrees with the measured one, namely the stoichiometric \ce{H2}/air mixture at 1~bar and 650~K (Case~3). We analyze its detonation in 2D and 3D channels with Lagrangian tracer particles, using detailed chemistry, resolutions of up to 40 cells per ZND induction length, and high-order integration and interpolation of the particle trajectories. More specifically, this chapter answers four questions:
+\begin{enumerate}[label=Q3.\arabic*., leftmargin=*]
+\item What range of thermodynamic states do fluid parcels reach, and how does it differ between 2D and 3D?
+\item By which pathways do parcels reach extreme states, and what part do transverse waves play in ignition?
+\item How do the statistics of induction time and length depart from ZND, and how do they vary over the cell cycle?
+\item How does the 3D structure change the combustion scales relative to 2D?
+\end{enumerate}
 
-This combination of a genuinely improved measurement precision for Ar and N\textsubscript{2}, a much larger and only recently recognized uncertainty in the H\textsubscript{2}O efficiency, and an entirely uncharacterized chemically termolecular contribution, is one of the chemical kinetic inputs carried forward into the cell-size uncertainty analysis that follows.
-\subsection{Uncertainty Analysis}
+The chapter is organized as follows. Section~\ref{sec:lagrangian_method} describes the Lagrangian method and defines the quantities extracted from the particle trajectories. Section~\ref{sec:lagrangian_setup} describes the simulations and the convergence of the Lagrangian statistics with resolution. Sections~\ref{sec:states} through~\ref{sec:cell_cycle} present the results, and Section~\ref{sec:ch3_summary} answers the four questions posed above.
 
-% ----------------------------------------------------------
-\subsubsection{Experimental Justification of Uncertainty}
-% ----------------------------------------------------------
+% ---------------------------------------------------------------------------------
+\section{Lagrangian Tracer Particles and Combustion Scales}
+\label{sec:lagrangian_method}
 
-The kinetic parameters governing hydrogen--air detonation carry measurable experimental uncertainty that propagates directly into predictions of detonation cell size. Two elementary reactions have been identified as the dominant sources of this uncertainty~\cite{Huang2025}:
+The reacting-flow equations, the solver \texttt{Athena-RFX}, and the FFCM1 chemical model are described in Chapter~\ref{ch:discrepancy}\todo{Point to the numerical-method section of Chapter~\ref{ch:discrepancy} once it is written; that section should state the scheme (second-order, directionally unsplit Godunov scheme with piecewise-linear reconstruction and the HLLC-ADC Riemann solver~\cite{simon2018cure}), the semi-implicit YASS integration of the chemical source terms~\cite{khokhlov1999yass} with Strang splitting, NASA-polynomial thermodynamics, mixture-averaged transport, and the 9-species FFCM1 model~\cite{smith2016foundational}.}. Here we describe only what is specific to the Lagrangian analysis.
 
-\begin{align}
-  \text{R1:} &\quad \text{H} + \text{O}_2 \;\longleftrightarrow\; \text{O} + \text{OH}, \label{eq:R1} \\
-  \text{R2:} &\quad \text{H} + \text{O}_2 (+M) \;\longleftrightarrow\; \text{HO}_2 (+M). \label{eq:R2}
-\end{align}
+Massless tracer particles are advanced with a second-order, semi-implicit, symplectic (i.e., trajectory-preserving) Crank--Nicolson scheme~\cite{kozak2019novel}. The gas-phase quantities are interpolated to the particle positions with a fifth-order WENO-based interpolation~\cite{kozak2020weno}, which was designed specifically for flows with strong discontinuities such as shock waves. The combination of higher-order integration and interpolation is critical for constructing accurate particle trajectories, and thus for recovering the combustion time and length scales, in high-Reynolds and high-Mach number flows such as detonations~\cite{Dammati2020}. The particles are seeded between the detonation front and the inflow boundary once the detonation has reached a quasi-steady cellular structure, and their states are recorded at every other hydrodynamic time step to maintain an adequate temporal resolution along each trajectory.\todo{Particle seeding density (particles per grid cell or per unit area/volume) and the number of particles in the 2D runs.}
 
-\paragraph{R1 --- chain-branching rate.}
-Reaction~\eqref{eq:R1} is the principal chain-branching step in hydrogen oxidation and exerts the strongest single-parameter influence on the induction-zone length. Direct shock-tube measurements of its rate coefficient span a scatter of roughly $\pm 15\%$ across the most reliable modern studies. Hong et al.~\cite{Hong2011} compiled these measurements and assigned a multiplicative uncertainty factor of $f = 1.15$, consistent with the earlier critical evaluation of Baulch et al.~\cite{Baulch2005}. This modest but non-negligible scatter reflects genuine disagreement among independent shock-tube facilities rather than systematic experimental error.
-
-\paragraph{R2 --- chain-termination rate and third-body efficiencies.}
-Reaction~\eqref{eq:R2} is the primary chain-terminating step at elevated pressures, competing directly with R1 for \ce{H} radicals. Its rate is pressure-dependent and therefore characterised by separate high-pressure-limit ($k_\infty$) and low-pressure-limit ($k_0$) Arrhenius expressions, together with a set of chaperon efficiencies $\beta_M$ for each bath-gas species $M$.
-
-The high-pressure-limit rate $k_\infty$ cannot be measured directly and must be extrapolated from RRKM theory; Troe~\cite{Troe2000} estimated the associated uncertainty at a factor of two ($f = 2$). The low-pressure-limit rate $k_0$ is experimentally accessible but exhibits scatter of $\pm 20$--$25\%$ across bath gases when modelled with a Lennard--Jones collision integral, as reviewed by Burke et al.~\cite{Burke2012} and originally documented by Michael et al.~\cite{Michael2002}; a factor of two is again appropriate.
-
-The chaperon efficiencies introduce additional independent uncertainty. The \ce{Ar} efficiency ($\beta_\text{Ar} = 0.67$) serves as the reference collider and is constrained by direct shock-tube studies to within a factor of $f = 1.426$~\cite{Troe2000,Burke2012}. The \ce{H2O} efficiency ($\beta_{\ce{H2O}} = 14.0$) is the most uncertain of all: its anomalously large value arises from polar--polar interactions that cause free-rotor complex formation between \ce{HO2} and \ce{H2O}, a mechanism outside the standard Lennard--Jones collision model. Michael et al.~\cite{Michael2002} showed that the implied collision efficiency exceeds unity---physically inconsistent within the strong-collision limit---and assigned $f = 2$ to reflect this fundamental modelling uncertainty. The efficiencies of \ce{H2}, \ce{N2}, and \ce{O2} are less well constrained experimentally and are bounded at $f = 2$ following the FFCM-1 active-parameter optimisation ranges~\cite{FFCM2}. Table~\ref{tab:uncertainty_params} consolidates the nominal values, uncertainty factors, and explicit parameter bounds for all eight uncertain parameters.
-
-\begin{table}[htbp]
-  \centering
-  \caption{Uncertain kinetic parameters for R1 and R2. $f = k_\text{max}/k_0 = k_0/k_\text{min}$ is the multiplicative lognormal uncertainty factor. HPL = high-pressure limit; LPL = low-pressure limit. FFCM-2 values are used where available; FFCM-1 bounds are used otherwise.}
-  \label{tab:uncertainty_params}
-  \small
-  \begin{tabular}{lllll}
-    \toprule
-    \textbf{Parameter} & \textbf{Nominal value $p_0$} & \textbf{$f$} & \textbf{Bounds $[p_0/f,\; p_0 f]$} & \textbf{Reference} \\
-    \midrule
-    R1: $A$-factor (cm, mol, s)        & $1.04\times10^{14}$ & 1.15  & $[9.04\times10^{13},\;1.20\times10^{14}]$ & \cite{Hong2011,Baulch2005} \\[3pt]
-    R2: $k_\infty$, HPL $A$-factor     & $4.65\times10^{12}$ & 2     & $[2.33\times10^{12},\;9.30\times10^{12}]$ & \cite{Troe2000} \\[3pt]
-    R2: $k_0$, LPL $A$-factor          & $6.37\times10^{20}$ & 2     & $[3.19\times10^{20},\;1.27\times10^{21}]$ & \cite{Troe2000,Burke2012,Michael2002} \\[3pt]
-    R2: $\beta(\text{Ar})$             & 0.67                & 1.426 & $[0.470,\;0.956]$                         & \cite{Troe2000,Burke2012} \\[3pt]
-    R2: $\beta(\text{H}_2\text{O})$   & 14.0                & 2     & $[7.0,\;28.0]$                            & \cite{Michael2002} \\[3pt]
-    R2: $\beta(\text{H}_2)$            & 2.0                 & 2     & $[1.0,\;4.0]$                             & \cite{FFCM2,Michael2002} \\[3pt]
-    R2: $\beta(\text{N}_2)$            & 1.0                 & 2     & $[0.5,\;2.0]$                             & \cite{FFCM2} \\[3pt]
-    R2: $\beta(\text{O}_2)$            & 0.78                & 2     & $[0.39,\;1.56]$                           & \cite{FFCM2} \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-% ----------------------------------------------------------
-\subsubsection{Uncertainty Parameter Values}
-\label{sec:uncertainty_params}
-% ----------------------------------------------------------
-
-Following the FFCM-style active-parameter framework~\cite{FFCM2}, each uncertain parameter $p$ is mapped to a normalised log-space coordinate
-
+From each trajectory we extract the following quantities. The induction time is the interval required for a fluid parcel to evolve from its immediate post-shock state to the point of its maximum heat release rate (HRR),
+%
 \begin{equation}
-  x \;=\; \frac{\ln(p / p_0)}{\ln f}, \qquad x \in [-1,\,1],
-  \label{eq:logspace}
+\tau_i = t_{ign} - t_{shock}.
+\label{eq:tau_i}
 \end{equation}
+%
+Here, $t_{shock}$ is the time at which the leading shock passes the parcel, and $t_{ign}$ is the time at which the HRR along the trajectory reaches its maximum.\todo{How $t_{shock}$ is detected along a trajectory (e.g., pressure-jump threshold), and how the HRR maximum is identified when the HRR has two peaks.}
 
-so that $x = +1$ corresponds to the upper bound $p_0 f$ and $x = -1$ to the lower bound $p_0 / f$. Only the Arrhenius pre-exponential $A$-factors are perturbed; temperature exponents and activation energies are held fixed.
-
-% ----------------------------------------------------------
-\subsubsection{Monte Carlo Estimation of Maximum Cell Size}
-\label{sec:monte_carlo}
-% ----------------------------------------------------------
-
-The eight uncertain parameters in Table~\ref{tab:uncertainty_params} were sampled jointly using Latin Hypercube Sampling (LHS) in the normalised coordinates of \cref{eq:logspace}. LHS ensures that each coordinate marginal is uniformly covered, providing better space-filling than simple random sampling for a fixed sample budget. A total of $N = 80$ samples were drawn ($10 \times d$, where $d = 8$), with a fixed random seed for reproducibility. For each sample $\mathbf{x}^{(i)} \in [-1,1]^8$ the physical parameter values were recovered via $p^{(i)} = p_0 \cdot f^{\,x^{(i)}}$, and a complete Cantera YAML mechanism file was generated with those values substituted into the FFCM-1 base mechanism. Chaperon efficiencies were written directly into each YAML file because Cantera does not expose a runtime interface for modifying third-body efficiencies in place.
-
-The Chapman--Jouguet velocity $D_\text{CJ}$ and the frozen post-shock (von Neumann) state were computed once from the unperturbed base mechanism, since the perturbations affect only the reaction kinetics and not the thermochemical equation of state. For each of the 80 perturbed mechanisms, the ZND induction-zone structure was integrated to obtain the induction length $\Delta_i$, the effective activation-energy parameter $\theta = E_a^\text{eff}/(R T_\text{vN})$, and the Ng stability parameter $\chi = \theta\,\Delta_i / R_{1/2}$. The detonation cell size was then estimated using the empirical correlation of Ng et al.~\cite{Ng2005},
-
+The spatial scale associated with ignition is measured in two ways. The first is the path length of the trajectory between the shock passage and the HRR peak,
+%
 \begin{equation}
-  \lambda_\text{Ng} \;=\; A_\text{Ng} \cdot \chi^{b_\text{Ng}} \cdot \Delta_i,
-  \label{eq:Ng}
+l_{i,dist} = \int_{t_{shock}}^{t_{ign}} ds,
+\label{eq:l_dist}
 \end{equation}
-
-where $A_\text{Ng}$ and $b_\text{Ng}$ are the correlation constants reported by Ng et al.~\cite{Ng2005}.
-
-The mechanism that produces the largest $\lambda_\text{Ng}$ across the 80-sample ensemble is identified as the worst-case kinetic scenario within the assumed uncertainty bounds. This corresponds to the parameter combination that simultaneously maximises $\Delta_i$ and $\theta$: specifically, a low R1 $A$-factor (suppressing chain-branching and lengthening the induction zone), a high R2 low-pressure-limit $A$-factor (diverting \ce{H} radicals toward the chain-terminating \ce{HO2} channel), and a high $\beta(\text{H}_2\text{O})$ (increasing the effective third-body concentration and further accelerating chain termination). Together these conditions yield the most ignition-resistant mixture in the ensemble and the largest predicted cell size. The normalised coordinates and physical parameter values of this worst-case mechanism are recorded in the output manifest alongside all other samples, enabling exact reproduction for validation against experimental cell-size data.
-
-
-\subsection{Facility-Dependent Limitations of Shock-Tube Ignition Delay Data}
-
-A reported shock-tube ignition delay does not, in general, represent homogeneous autoignition at the nominal reflected-shock temperature and pressure, $T_5$ and $p_5$. At longer delay times the recorded marker can instead be shaped by post-shock thermodynamic drift, boundary-layer effects, localized or remote ignition, flame propagation through the test gas, and the specific diagnostic definition used to mark the delay \cite{DavidsonHanson2005,Hanson2013,Hong2009,DryerChaos2008,Martynenko2004,Medvedev2010,Kiverin2020,Baranyshyn2024}. Treating such a delay as a direct probe of homogeneous kinetics at $T_5$, $p_5$ therefore risks attributing a facility or gas-dynamic artifact to an error in the underlying chemical mechanism.
-
-The dominant confound is that the actual post-reflected-shock thermodynamic history departs from the ideal constant-$T_5$, constant-$p_5$ assumption. Incident-shock attenuation, boundary-layer growth, and diaphragm-burst mechanics produce a gradual post-reflected-shock pressure rise, $\mathrm{d}p^*/\mathrm{d}t$, and the associated compression raises the local temperature enough to accelerate temperature-sensitive ignition chemistry; in one H$_2$/O$_2$/Ar analysis, varying the imposed normalized pressure-rise rate from zero to 0.02~ms$^{-1}$ changed the calculated low-temperature ignition delay by more than an order of magnitude \cite{Hong2009}. This sensitivity is compounded by a facility-specific validity window: remote ignition and departures from constant-volume behavior become significant beyond roughly 1--2~ms in some facilities, while a separate hydrogen-air dataset restricts direct comparison to delays under 200--300~$\mu$s without explicit accounting for each facility's construction \cite{Hanson2013,Baranyshyn2024}; neither threshold generalizes across facilities.
-
-Compounding the thermodynamic drift, the ignition process itself is not guaranteed to remain homogeneous across the full temperature range of interest. Above roughly 1100~K, axial and near-wall OH-based delays coincide within measurement error, consistent with volumetric ignition, whereas below roughly 1100--1200~K near-wall ignition precedes axial ignition and imaging studies report a transition to hot-spot-driven ignition \cite{Martynenko2004,Baranyshyn2024}. Below this transition, localized kernels can propagate through the unreacted mixture, so that a pressure or emission marker reflects deflagrative or detonative burnout rather than the local induction time \cite{Hanson2013,Medvedev2010}. Because published delays are defined variously by pressure-rise onset, OH or CH emission onset or peak, ion current, or imaging, and because sensor position (sidewall versus end wall) can itself shift the recorded delay, nominally comparable datasets can encode different physical quantities even before facility-to-facility scatter is considered \cite{DavidsonHanson2005,Martynenko2004}. The net effect is that plausible improvements to gas-phase kinetic parameters can account for factor-level discrepancies but cannot explain the order-of-magnitude scatter observed in the mild-ignition, low-temperature regime, which instead implicates non-gas-phase, facility-dependent effects \cite{DryerChaos2008}.
-
-Quantifying this facility dependence requires a model for the non-ideal pressure history, and two approaches with markedly different data requirements are available. Nativel et al. measured incident-shock attenuation and $\mathrm{d}p^*/\mathrm{d}t$ across four shock tubes of differing inner diameter and derived empirical correlations expressing $\mathrm{d}p^*/\mathrm{d}t$ as a function of only the initial fill pressure, incident-shock Mach number, tube inner diameter, and specific heat ratio of the driven gas \cite{Nativel2020}. Because these parameters are essentially always reported alongside a published ignition delay measurement, the correlation can be applied \emph{post hoc} to interrogate facility effects in existing literature datasets without requiring information beyond what is conventionally published. Grogan and Ihme instead developed StanShock, a quasi-one-dimensional reacting Navier--Stokes solver that resolves the thermoviscous boundary layer, area variation, and driver-insert geometry directly, and reproduces measured pressure rise and incident-shock attenuation to good accuracy \cite{GroganIhme2020}. This higher-fidelity approach, however, requires inputs that are rarely available from a literature source alone, including the full driver and driven section geometry, driver-insert profile where present, wall temperature, and detailed transport data for the boundary-layer closure. Given that the objective here is to screen historical ignition delay data for facility-dependent contamination rather than to reproduce a single well-characterized experiment in detail, the minimum-parameter correlation of Nativel et al. is adopted in this thesis as the practical tool for estimating $\mathrm{d}p^*/\mathrm{d}t$ and its downstream effect on the effective ignition-delay target, while StanShock is noted as the appropriate higher-fidelity alternative when the full facility geometry is documented \cite{Nativel2020,GroganIhme2020}.
-
-The homogeneous constant-pressure ignition simulations are augmented with a prescribed pressure rise, $\mathrm{d}p/\mathrm{d}t$, to represent the non-ideal facility effect discussed above. The species and energy equations solved for each mixture are
-
+%
+where $ds$ is the differential element of length along the trajectory. The second is the magnitude of the displacement between the positions of the parcel at the same two instants,
+%
 \begin{equation}
-\frac{\mathrm{d}Y_i}{\mathrm{d}t} = \frac{W_i \dot{\omega}_i}{\rho}, \qquad i = 1, \dots, N,
-\label{eq:species}
+l_{i,disp} = \left| \mathbf{x}(t_{ign}) - \mathbf{x}(t_{shock}) \right|.
+\label{eq:l_disp}
 \end{equation}
+%
+Note that $l_{i,dist} \geq l_{i,disp}$, with equality only for a rectilinear trajectory, so that a comparison of the two measures indicates how strongly the trajectories bend before ignition.
 
-\begin{equation}
-c_p \frac{\mathrm{d}T}{\mathrm{d}t} = \frac{1}{\rho}\frac{\mathrm{d}p}{\mathrm{d}t} - \sum_{i=1}^{N} h_i \frac{\mathrm{d}Y_i}{\mathrm{d}t},
-\label{eq:energy}
-\end{equation}
+The timing of the interaction of a parcel with transverse waves is characterized by $\tau_W$, the time between the passage of the leading shock and the first encounter with a secondary shock along the trajectory. This encounter is identified by a 20\% increase in the gas pressure along the trajectory, which is the criterion adopted in previous work~\cite{watanabe2025lagrangian}, and only trajectories that experience at least one secondary-shock interaction are included in the statistics of $\tau_W$.
 
-\noindent where $Y_i$, $W_i$, $\dot{\omega}_i$, and $h_i$ are the mass fraction, molecular weight, net molar production rate, and specific enthalpy of species $i$, respectively, and $\rho$ and $c_p$ are the mixture density and specific heat at constant pressure. Equation~\eqref{eq:energy} reduces to the standard constant-pressure energy equation when $\mathrm{d}p/\mathrm{d}t = 0$; the additional term captures the accelerated heat release associated with the isentropic compression of the imposed facility pressure rise. Unlike the treatment in \cite{Nativel2020}, where the linear pressure-rise fit is restricted to the first 2~ms after shock reflection, $\mathrm{d}p/\mathrm{d}t$ is applied for the full duration of the present simulations rather than being switched off after an initial window.
+All time and length scales are normalized by their values in the steady ZND solution, namely the ZND induction time $\tau_{i,ZND} \approx 0.576$~$\mu$s and the ZND induction length $\Delta_{i,ZND} = 253$~$\mu$m. In the analysis of the cell cycle (Section~\ref{sec:cell_cycle}), the induction time is also compared with the constant-pressure ignition time $\tau_{i,CP}$ computed for the primary post-shock state of each parcel. Finally, each parcel is associated with the instantaneous speed $D$ of the leading shock that it crosses, and $D/D_{CJ}$ is used as the measure of the local over- or under-drive of the front.\todo{How the local front speed $D$ is assigned to each particle, and how $\tau_{i,CP}$ is computed (initial state, solver).}
 
-The imposed pressure history is obtained from the fractional pressure-rise rate, $\mathrm{d}p^*/\mathrm{d}t$, via
+% ---------------------------------------------------------------------------------
+\section{Simulations and Convergence of the Lagrangian Statistics}
+\label{sec:lagrangian_setup}
 
-\begin{equation}
-\frac{\mathrm{d}p}{\mathrm{d}t} = p_5 \left(\frac{\mathrm{d}p^*}{\mathrm{d}t}\right),
-\label{eq:dpdt}
-\end{equation}
+We consider Case~3 of Chapter~\ref{ch:discrepancy}, the stoichiometric \ce{H2}/air mixture at 1~bar and 650~K. This case is chosen for two reasons. First, the computed detonation cell size agrees with the measured one: the mean computed cell width of 0.399~cm lies at the lower bound of the measured range of 0.40--0.50~cm (Section~\ref{sec:initiation}), so that it is reasonable to assume that the computed detonation structure and dynamics are accurate. Second, its low effective activation energy, $\epsilon = 5.87$ (Table~\ref{tab:mixture_conditions}), produces a highly regular cellular structure, which makes it possible to relate the Lagrangian statistics to well-defined phases of the cell cycle.\todo{The published paper quotes $\epsilon = 5.66$ for this mixture and $\lambda = 0.39 \pm 0.1$~cm~\cite{ciccarelli1994detonation}; the thesis uses the values of the review paper throughout (Chapter~\ref{ch:discrepancy}). Decide whether to note this in the attribution footnote.} The CJ detonation speed, the ZND induction length, and the exothermic width of this mixture are $D_{CJ} = 1933$~m/s, $\Delta_i = 253$~$\mu$m, and $\Delta_e = 111$~$\mu$m, respectively.
 
-\noindent where $\mathrm{d}p^*/\mathrm{d}t$ (in \%/ms) is evaluated using the master correlation of \cite{Nativel2020},
+The 2D channel has a length of 7.11~cm and a height of 1.6~cm, which is $\approx 4\lambda_{exp}$. The 3D channel has the same length and height and a width of 0.39~cm, i.e., $\approx \lambda_{exp}$. Slip, adiabatic boundary conditions are applied in the transverse directions, the downstream boundary is held at the CJ state, and the calculations are performed in the laboratory frame of reference with a grid-recycling method~\cite{dammati2021dynamics,dammati2022two,dammati2022dynamics,meagher2023isolating}. The detonation is initiated with a sinusoidally perturbed ZND profile that is not aligned with the grid.
 
-\begin{equation}
-\left[\frac{\mathrm{d}p^*}{\mathrm{d}t}\right]_{\mathrm{corr}} = \exp(-3.55) \, p_1^{-0.04} \, M_1^{3.13} \, \mathrm{ID}^{-1.00} \, \gamma_1^{0.37},
-\label{eq:master_corr}
-\end{equation}
+These are the same simulations that were used in Chapter~\ref{ch:discrepancy} to assess the effect of dimensionality in this mixture (Section~\ref{sec:dimensionality}). The flow is first advanced for eight flow-through times, $\tau_d = H/D_{CJ}$, until a quasi-steady multi-cellular structure is established. The tracer particles are then seeded, and the solution is evolved for another $2\tau_d$ to collect the Lagrangian statistics, so that the calculations reach the same total of ten flow-through times as those of Chapter~\ref{ch:discrepancy}. The resulting numerical soot foils, which show regular cells in both the 2D and the 3D channels, are shown in Fig.~\ref{fig:dimensionality}a,b and are not repeated here.
 
-\noindent with $p_1$ the initial fill pressure (Pa), $M_1$ the incident-shock Mach number, $\mathrm{ID}$ the shock-tube inner diameter (m), and $\gamma_1$ the specific heat ratio of the driven gas ahead of the incident shock. Because $M_1$ is not directly reported alongside most literature ignition delay measurements, it is instead recovered iteratively for each case by solving the standard reflected-shock relations to match the reported $T_5$ and $p_5$ at the given initial fill pressure $p_1$. Where the initial driven-gas temperature $T_1$ is not reported, a value of $295$~K is assumed. Equations~\eqref{eq:dpdt} and \eqref{eq:master_corr} together allow $\mathrm{d}p/\mathrm{d}t$ to be estimated from parameters conventionally reported alongside a literature ignition delay measurement, without requiring the facility geometry needed by a resolved gas-dynamic solver such as StanShock \cite{GroganIhme2020}.
-
+In total, five simulations are performed: three in 2D with 20, 40, and 80 cells per $\Delta_i$, which are used to establish convergence, and two in 3D with 20 and 40 cells per $\Delta_i$. The two 3D calculations contain $\approx 4.5$ and 18 billion grid cells and up to 0.5 and 4.78 billion tracer particles, respectively. To the best of our knowledge, they are the largest simulations of premixed detonations reported to date. The 3D calculation with 18 billion cells was performed on 100{,}000 cores of an HPE Cray EX4000 system and required $\sim 10$ million CPU hours. Unless stated otherwise, the results below correspond to the calculations with 40 cells per $\Delta_i$ in both 2D and 3D.
 
 \begin{figure}[!ht]
 \centering
-\includegraphics[width=\textwidth]{figures/ch3/Martynenko.png}
-\caption{}
-\label{fig:martynenko}
+\includegraphics[width=0.6\textwidth]{figures/lagrangian/convergence_soot_foils.png}
+\caption{Numerical soot foils of the stoichiometric \ce{H2}/air detonation at 1~bar and 650~K (Case~3) in the 2D channel at resolutions of $\Delta_i/\Delta x = 20$ (a), 40 (b), and 80 (c).}
+\label{fig:lagrangian_convergence}
 \end{figure}
+
+\begin{table}[!ht]
+\centering
+\caption{Mean and standard deviation of the normalized induction time, time of the first transverse-wave encounter, and displacement- and path-based induction lengths in the 2D channel for three grid resolutions.}
+\label{tab:lagrangian_convergence}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{c cc cc cc cc}
+\hline
+& \multicolumn{2}{c}{$\tau_i/\tau_{i,ZND}$} & \multicolumn{2}{c}{$\tau_W/\tau_{i,ZND}$} & \multicolumn{2}{c}{$l_{i,disp}/\Delta_{i,ZND}$} & \multicolumn{2}{c}{$l_{i,dist}/\Delta_{i,ZND}$} \\
+\cline{2-3} \cline{4-5} \cline{6-7} \cline{8-9}
+$\Delta_i/\Delta x$ & Mean & Std. dev. & Mean & Std. dev. & Mean & Std. dev. & Mean & Std. dev. \\
+\hline
+20 & 0.72 & 0.69 & 1.68 & 1.25 & 2.20 & 1.96 & 2.22 & 1.97 \\
+40 & 0.91 & 0.63 & 1.72 & 1.16 & 2.91 & 1.75 & 2.93 & 1.77 \\
+80 & 0.87 & 0.57 & 1.57 & 1.04 & 2.83 & 1.59 & 2.83 & 1.59 \\
+\hline
+\end{tabular}
+\end{table}
+
+How much resolution do the Lagrangian statistics require? We showed in Chapter~\ref{ch:discrepancy} (Section~\ref{sec:resolution}) that 40 cells per ZND induction length are necessary to obtain a cellular structure free of resolution artifacts in an irregular mixture. In the regular mixture considered here, the cell size itself is far less demanding. Figure~\ref{fig:lagrangian_convergence} shows the numerical soot foils in the 2D channel at the three resolutions. As can be seen, the cell size exhibits only negligible variation as the resolution increases from 20 to 80 cells per $\Delta_i$. The comparison with the measured cell size was made at 40 cells per $\Delta_i$, at which the mean computed cell width of 0.399~cm lies at the lower bound of the measured range of 0.40--0.50~cm (Section~\ref{sec:initiation}). Thus a resolution of 20 cells per $\Delta_i$ is sufficient to capture the global cellular pattern in this mixture.
+
+The statistics of the combustion scales, which are the subject of this chapter, are more demanding. Table~\ref{tab:lagrangian_convergence} lists the mean and standard deviation of the normalized scales at the three resolutions. The mean normalized induction time varies non-monotonically, from 0.72 at 20 cells per $\Delta_i$ to 0.91 at 40 and 0.87 at 80, but the change between 40 and 80 cells per $\Delta_i$ is below 5\%. Its standard deviation, in contrast, decreases monotonically, by $\approx 10\%$ between successive refinement levels. The induction lengths behave similarly. For both definitions, the mean normalized length changes from 2.20--2.22 at 20 cells per $\Delta_i$ to 2.91--2.93 at 40 and 2.83 at 80, i.e., it converges at 40 cells per $\Delta_i$, while the standard deviation continues to decrease with resolution. Note also that the standard deviations in the 2D case with 20 cells per $\Delta_i$ are comparable to those in the 3D case with 40 cells per $\Delta_i$, although, as will be shown below, the underlying ignition mechanisms differ physically. This shows that, although 20 cells per $\Delta_i$ suffice for global characteristics such as the cell size, they do not suffice to resolve the statistics of the combustion scales, whose mean values converge at 40 cells per $\Delta_i$. We note, however, that convergence was established in 2D only, and that the 3D statistics below are obtained at 40 cells per $\Delta_i$ without a finer 3D calculation to confirm them.\todo{If Lagrangian statistics are available for the 3D calculation with 20 cells per $\Delta_i$, add them to Table~\ref{tab:lagrangian_convergence}.}

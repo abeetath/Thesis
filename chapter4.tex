@@ -1,0 +1,166 @@
+% Add to preamble if not already present:
+%   \usepackage{booktabs}
+%   \usepackage{array}
+%   \usepackage{mhchem}
+\newpage
+\chapter{}
+\subsection{Three-body reaction: H + O\textsubscript{2} + M $\rightarrow$ HO\textsubscript{2} + M}
+\label{sec:ho2m}
+
+Alongside the two-body chain-branching step discussed above, the termolecular recombination H + O\textsubscript{2} + M $\rightarrow$ HO\textsubscript{2} + M is the second reaction that governs the competition between chain branching and chain termination in hydrogen combustion and detonation chemistry. At low temperature and/or high pressure, this reaction quenches radicals to HO\textsubscript{2} and suppresses ignition; at higher temperature or lower pressure, the branching step wins and the system ignites rapidly. Because the reaction is termolecular, its rate depends on temperature, pressure, and the identity of the third body M, with collision efficiencies that vary by more than an order of magnitude between bath gases; this makes it, together with the branching reaction, one of the two most consequential and most scrutinized elementary rates in H\textsubscript{2}/O\textsubscript{2} kinetics.
+
+The standard representation of this reaction has, for two decades, been built around the Troe falloff formalism. The earliest high-pressure, high-temperature dataset, extending shock-tube measurements to 57 to 120 atm and 1260 to 1376 K using OH laser absorption, anchored the GRI-Mech family of mechanisms for two decades \cite{davidson1996}; its combined systematic uncertainty is now understood to be closer to 25 to 30 percent rather than the originally quoted 10 percent, once mechanism-dependent bias and an unaccounted falloff correction are included \cite{yang2020}. The first complete, first-principles Troe parametrization for this reaction, built from an improved ab initio potential energy surface and RRKM/SACM theory, followed shortly after \cite{troe2000}, and direct mapping of the falloff curve to 152 bar for Ar, N\textsubscript{2}, and H\textsubscript{2}O extended this picture to elevated pressure, establishing collision-efficiency ratios near 1.8 (N\textsubscript{2}/Ar) and 23 (H\textsubscript{2}O/Ar) at 1200 K \cite{bates2001}. The definitive room-temperature database across seven bath gases was established next \cite{michael2002}, and a two-dimensional master equation tracking angular momentum explicitly extended the theoretical treatment up to 3000 K \cite{sellevag2008}. Together, these studies fixed the Troe form, a bath-gas-specific $k_0$, a shared $k_\infty$, and a centering parameter $F_{\mathrm{cent}}$, as the standard representation of H + O\textsubscript{2} + M in combustion codes.
+
+This representation carries three distinct limitations, one in its functional form, one in how it is extended to gas mixtures, and one in what it physically assumes about the third body. First, the Troe form imposes a single, fixed falloff shape and a single, temperature-independent $F_{\mathrm{cent}}$, fitted globally across the available data; the true, master-equation-predicted falloff is broader ($F_{\mathrm{cent}} \approx 0.67$ to $0.72$) than Troe's original value of 0.5 \cite{sellevag2008}, both RRKM and Troe forms under-predict the rate above roughly 100 bar \cite{bates2001}, and even bath-gas-specific Troe fits derived directly from a master-equation model reproduce that model's own $k(T,P)$ to only about 23 percent across 500 to 3000 K \cite{leiburke2019cnf}, a shape mismatch rather than experimental scatter. Second, and more consequentially, extending a pure-bath-gas Troe fit to a mixture such as H\textsubscript{2}O/Ar requires an assumed mixture rule, and the two assumptions almost universally used for this, that the experiment sits in the strict low-pressure limit and that the mixture rate is a mole-fraction-weighted linear combination of pure-gas rates at the same absolute pressure (the classic linear mixture rule, LMR,P), were shown by master-equation calculations to introduce systematic errors of roughly 5, 10--15, and 30 percent from the low-pressure-limit assumption alone, and roughly 5, 15--20, and 40--45 percent from the mixture-rule assumption, at conditions representative of Michael et al. (296 K, 5 Torr), Ashman and Haynes (800 K, 1 atm), and Shao et al. (1200 K, 15 atm), respectively \cite{leiburke2019cnf}. These two errors compound to roughly 50 percent in the reported low-pressure-limit rate constant for H\textsubscript{2}O, and, critically, are invisible within the experimental pressure range itself, for example differing by only about 8 percent between 16.8 and 32.5 atm at 1200 K for Ar, so that no amount of improved precision at fixed conditions can reveal them \cite{leiburke2019cnf}. Third, and conceptually separate from either representational issue, the Troe form treats M as an inert collision partner; in reacting flows, a substantial fraction of vibrationally excited HO\textsubscript{2}** complexes instead react directly with radicals (H, O, OH) rather than being collisionally stabilized, a chemically termolecular pathway absent from any inert-bath-gas Troe fit and from standard mechanisms \cite{burke2017}.
+
+Of these three limitations, the mixture-rule error has proven the most tractable to correct. A linear mixture rule evaluated at the reduced pressure of the mixture rather than its absolute pressure (LMR-R), together with a more accurate but more data-intensive nonlinear counterpart (NMR-R), reproduces master-equation-calculated mixture rate constants for this reaction to within about 10 and 3 percent respectively, compared to errors of 30 to 60 percent or more for the classic linear mixture rule \cite{leiburke2019jpca,leiburke2019cnf}. This mixture rule was implemented directly in Cantera together with bath-gas-specific ab initio $k(T,P)$ from Klippenstein and temperature-dependent third-body efficiencies from Jasper, and validated against experiment for both H\textsubscript{2} and NH\textsubscript{3} combustion \cite{singal2024}: the pure-Ar and pure-H\textsubscript{2}O bath-gas limits bracket predicted ignition delay times and flame speeds by up to an order of magnitude, whereas the reduced-pressure mixture rule brings predictions into close agreement with measured ignition delay times, H\textsubscript{2}O species profiles, and laminar flame speeds for H\textsubscript{2}/O\textsubscript{2}/diluent mixtures, and resolves a long-standing overprediction of NH\textsubscript{3}/air flame speeds by showing that NH\textsubscript{3} is nearly as effective a collider as H\textsubscript{2}O (efficiencies of about 18 to 20 versus 22, respectively) despite being routinely assigned an efficiency of 1 in standard mechanisms \cite{singal2024}.
+
+Table \ref{tab:ho2m_rates} summarizes the recommended low-pressure-limit rate constants by bath gas. The $T$ and $P$ ranges shown are Choudhary et al.'s own directly-measured conditions \cite{choudhary2019}, since theirs is the later study that extended Shao et al.'s lower-temperature dataset \cite{shao2018} with new high-temperature measurements for Ar, N\textsubscript{2}, and CO\textsubscript{2}; the quoted uncertainty for each bath gas is correspondingly quantified at a different pressure, because Choudhary et al. did not use the same pressure for every collider. The combined fits reported in the table are stated as valid down to 1000 K, extending below Choudhary et al.'s own measured range by incorporating Shao et al.'s lower-temperature data as well. Choudhary et al. did not measure H\textsubscript{2}O, so that row instead reflects Shao et al.'s conditions together with Michael et al.'s room-temperature anchor \cite{michael2002}. Both studies confirmed the reaction to be within about 1 percent of its low-pressure limit throughout these ranges (falloff is negligible below roughly 80 atm above 1000 K), which is why data taken at finite pressure are reported directly as pressure-independent $k_0$. The $\sim$50 percent figure attributed to H\textsubscript{2}O is not Shao et al.'s own quoted experimental uncertainty, which was 19 percent at their reported conditions; it is instead the compounded low-pressure-limit and mixture-rule uncertainty that Lei and Burke's master-equation re-analysis assigns to that same dataset at its representative condition of 1200 K and 15 atm \cite{leiburke2019cnf}. The residual uncertainty that remains after the mixture-rule and falloff corrections is no longer primarily methodological; it is fundamental, arising from the ab initio rate physics itself (roughly 20 to 25 percent for Ar and N\textsubscript{2}, and closer to 50 percent for H\textsubscript{2}O), compounded by the continued absence of experimental data above 100 bar for any bath gas and above roughly 1250 K for H\textsubscript{2}O, and by the still largely uncharacterized chemically termolecular pathways that make the effective third-body rate in a reacting flow depend on the local radical pool rather than on the bath gas composition alone.
+
+\begin{table}[htbp]
+\centering
+\caption{Recommended low-pressure-limit rate constants for H + O\textsubscript{2} + M $\rightarrow$ HO\textsubscript{2} + M, with the temperature and pressure conditions of the measurements underlying each fit. Units of $k_0$: cm\textsuperscript{6} mol\textsuperscript{-2} s\textsuperscript{-1}.}
+\label{tab:ho2m_rates}
+\begin{tabular}{@{}llllc@{}}
+\toprule
+M & Expression & $T$ range & $P$ range & Uncertainty \\
+\midrule
+Ar & $k_0 = 2.66\times10^{19}\,T^{-1.36}$ & 1495--2053 K & 11.8--16.2 atm$^{a}$ & 9\% \\
+N\textsubscript{2} & $k_0 = 2.25\times10^{21}\,T^{-1.95}$ & 1552--1908 K & 9.4--21.7 atm$^{a}$ & 23\% \\
+CO\textsubscript{2} & $k_0 = 2.23\times10^{18}\,T^{-0.79}$ & 1486--1688 K & 13.3--14.1 atm$^{a}$ & 28\% \\
+H\textsubscript{2}O & $k_{\mathrm{H_2O}}/k_{\mathrm{Ar}} \approx 23$ & 296--1300 K & 5 Torr--33 atm$^{b}$ & $\sim$50\% in $k_0$ \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\footnotesize
+$^{a}$Choudhary et al.'s own measured range \cite{choudhary2019}; the fit itself is reported as valid down to 1000 K by incorporating Shao et al.'s lower-temperature data \cite{shao2018} as well.
+$^{b}$Not measured by Choudhary et al.; range combines Michael et al.'s room-temperature anchor at $\sim$5 Torr \cite{michael2002} with Shao et al.'s overall reported pressure range \cite{shao2018}.
+\normalsize
+\end{table}
+
+This combination of a genuinely improved measurement precision for Ar and N\textsubscript{2}, a much larger and only recently recognized uncertainty in the H\textsubscript{2}O efficiency, and an entirely uncharacterized chemically termolecular contribution, is one of the chemical kinetic inputs carried forward into the cell-size uncertainty analysis that follows.
+\subsection{Uncertainty Analysis}
+
+% ----------------------------------------------------------
+\subsubsection{Experimental Justification of Uncertainty}
+% ----------------------------------------------------------
+
+The kinetic parameters governing hydrogen--air detonation carry measurable experimental uncertainty that propagates directly into predictions of detonation cell size. Two elementary reactions have been identified as the dominant sources of this uncertainty~\cite{Huang2025}:
+
+\begin{align}
+  \text{R1:} &\quad \text{H} + \text{O}_2 \;\longleftrightarrow\; \text{O} + \text{OH}, \label{eq:R1} \\
+  \text{R2:} &\quad \text{H} + \text{O}_2 (+M) \;\longleftrightarrow\; \text{HO}_2 (+M). \label{eq:R2}
+\end{align}
+
+\paragraph{R1 --- chain-branching rate.}
+Reaction~\eqref{eq:R1} is the principal chain-branching step in hydrogen oxidation and exerts the strongest single-parameter influence on the induction-zone length. Direct shock-tube measurements of its rate coefficient span a scatter of roughly $\pm 15\%$ across the most reliable modern studies. Hong et al.~\cite{Hong2011} compiled these measurements and assigned a multiplicative uncertainty factor of $f = 1.15$, consistent with the earlier critical evaluation of Baulch et al.~\cite{Baulch2005}. This modest but non-negligible scatter reflects genuine disagreement among independent shock-tube facilities rather than systematic experimental error.
+
+\paragraph{R2 --- chain-termination rate and third-body efficiencies.}
+Reaction~\eqref{eq:R2} is the primary chain-terminating step at elevated pressures, competing directly with R1 for \ce{H} radicals. Its rate is pressure-dependent and therefore characterised by separate high-pressure-limit ($k_\infty$) and low-pressure-limit ($k_0$) Arrhenius expressions, together with a set of chaperon efficiencies $\beta_M$ for each bath-gas species $M$.
+
+The high-pressure-limit rate $k_\infty$ cannot be measured directly and must be extrapolated from RRKM theory; Troe~\cite{Troe2000} estimated the associated uncertainty at a factor of two ($f = 2$). The low-pressure-limit rate $k_0$ is experimentally accessible but exhibits scatter of $\pm 20$--$25\%$ across bath gases when modelled with a Lennard--Jones collision integral, as reviewed by Burke et al.~\cite{Burke2012} and originally documented by Michael et al.~\cite{Michael2002}; a factor of two is again appropriate.
+
+The chaperon efficiencies introduce additional independent uncertainty. The \ce{Ar} efficiency ($\beta_\text{Ar} = 0.67$) serves as the reference collider and is constrained by direct shock-tube studies to within a factor of $f = 1.426$~\cite{Troe2000,Burke2012}. The \ce{H2O} efficiency ($\beta_{\ce{H2O}} = 14.0$) is the most uncertain of all: its anomalously large value arises from polar--polar interactions that cause free-rotor complex formation between \ce{HO2} and \ce{H2O}, a mechanism outside the standard Lennard--Jones collision model. Michael et al.~\cite{Michael2002} showed that the implied collision efficiency exceeds unity---physically inconsistent within the strong-collision limit---and assigned $f = 2$ to reflect this fundamental modelling uncertainty. The efficiencies of \ce{H2}, \ce{N2}, and \ce{O2} are less well constrained experimentally and are bounded at $f = 2$ following the FFCM-1 active-parameter optimisation ranges~\cite{FFCM2}. Table~\ref{tab:uncertainty_params} consolidates the nominal values, uncertainty factors, and explicit parameter bounds for all eight uncertain parameters.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Uncertain kinetic parameters for R1 and R2. $f = k_\text{max}/k_0 = k_0/k_\text{min}$ is the multiplicative lognormal uncertainty factor. HPL = high-pressure limit; LPL = low-pressure limit. FFCM-2 values are used where available; FFCM-1 bounds are used otherwise.}
+  \label{tab:uncertainty_params}
+  \small
+  \begin{tabular}{lllll}
+    \toprule
+    \textbf{Parameter} & \textbf{Nominal value $p_0$} & \textbf{$f$} & \textbf{Bounds $[p_0/f,\; p_0 f]$} & \textbf{Reference} \\
+    \midrule
+    R1: $A$-factor (cm, mol, s)        & $1.04\times10^{14}$ & 1.15  & $[9.04\times10^{13},\;1.20\times10^{14}]$ & \cite{Hong2011,Baulch2005} \\[3pt]
+    R2: $k_\infty$, HPL $A$-factor     & $4.65\times10^{12}$ & 2     & $[2.33\times10^{12},\;9.30\times10^{12}]$ & \cite{Troe2000} \\[3pt]
+    R2: $k_0$, LPL $A$-factor          & $6.37\times10^{20}$ & 2     & $[3.19\times10^{20},\;1.27\times10^{21}]$ & \cite{Troe2000,Burke2012,Michael2002} \\[3pt]
+    R2: $\beta(\text{Ar})$             & 0.67                & 1.426 & $[0.470,\;0.956]$                         & \cite{Troe2000,Burke2012} \\[3pt]
+    R2: $\beta(\text{H}_2\text{O})$   & 14.0                & 2     & $[7.0,\;28.0]$                            & \cite{Michael2002} \\[3pt]
+    R2: $\beta(\text{H}_2)$            & 2.0                 & 2     & $[1.0,\;4.0]$                             & \cite{FFCM2,Michael2002} \\[3pt]
+    R2: $\beta(\text{N}_2)$            & 1.0                 & 2     & $[0.5,\;2.0]$                             & \cite{FFCM2} \\[3pt]
+    R2: $\beta(\text{O}_2)$            & 0.78                & 2     & $[0.39,\;1.56]$                           & \cite{FFCM2} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% ----------------------------------------------------------
+\subsubsection{Uncertainty Parameter Values}
+\label{sec:uncertainty_params}
+% ----------------------------------------------------------
+
+Following the FFCM-style active-parameter framework~\cite{FFCM2}, each uncertain parameter $p$ is mapped to a normalised log-space coordinate
+
+\begin{equation}
+  x \;=\; \frac{\ln(p / p_0)}{\ln f}, \qquad x \in [-1,\,1],
+  \label{eq:logspace}
+\end{equation}
+
+so that $x = +1$ corresponds to the upper bound $p_0 f$ and $x = -1$ to the lower bound $p_0 / f$. Only the Arrhenius pre-exponential $A$-factors are perturbed; temperature exponents and activation energies are held fixed.
+
+% ----------------------------------------------------------
+\subsubsection{Monte Carlo Estimation of Maximum Cell Size}
+\label{sec:monte_carlo}
+% ----------------------------------------------------------
+
+The eight uncertain parameters in Table~\ref{tab:uncertainty_params} were sampled jointly using Latin Hypercube Sampling (LHS) in the normalised coordinates of \cref{eq:logspace}. LHS ensures that each coordinate marginal is uniformly covered, providing better space-filling than simple random sampling for a fixed sample budget. A total of $N = 80$ samples were drawn ($10 \times d$, where $d = 8$), with a fixed random seed for reproducibility. For each sample $\mathbf{x}^{(i)} \in [-1,1]^8$ the physical parameter values were recovered via $p^{(i)} = p_0 \cdot f^{\,x^{(i)}}$, and a complete Cantera YAML mechanism file was generated with those values substituted into the FFCM-1 base mechanism. Chaperon efficiencies were written directly into each YAML file because Cantera does not expose a runtime interface for modifying third-body efficiencies in place.
+
+The Chapman--Jouguet velocity $D_\text{CJ}$ and the frozen post-shock (von Neumann) state were computed once from the unperturbed base mechanism, since the perturbations affect only the reaction kinetics and not the thermochemical equation of state. For each of the 80 perturbed mechanisms, the ZND induction-zone structure was integrated to obtain the induction length $\Delta_i$, the effective activation-energy parameter $\theta = E_a^\text{eff}/(R T_\text{vN})$, and the Ng stability parameter $\chi = \theta\,\Delta_i / R_{1/2}$. The detonation cell size was then estimated using the empirical correlation of Ng et al.~\cite{Ng2005},
+
+\begin{equation}
+  \lambda_\text{Ng} \;=\; A_\text{Ng} \cdot \chi^{b_\text{Ng}} \cdot \Delta_i,
+  \label{eq:Ng}
+\end{equation}
+
+where $A_\text{Ng}$ and $b_\text{Ng}$ are the correlation constants reported by Ng et al.~\cite{Ng2005}.
+
+The mechanism that produces the largest $\lambda_\text{Ng}$ across the 80-sample ensemble is identified as the worst-case kinetic scenario within the assumed uncertainty bounds. This corresponds to the parameter combination that simultaneously maximises $\Delta_i$ and $\theta$: specifically, a low R1 $A$-factor (suppressing chain-branching and lengthening the induction zone), a high R2 low-pressure-limit $A$-factor (diverting \ce{H} radicals toward the chain-terminating \ce{HO2} channel), and a high $\beta(\text{H}_2\text{O})$ (increasing the effective third-body concentration and further accelerating chain termination). Together these conditions yield the most ignition-resistant mixture in the ensemble and the largest predicted cell size. The normalised coordinates and physical parameter values of this worst-case mechanism are recorded in the output manifest alongside all other samples, enabling exact reproduction for validation against experimental cell-size data.
+
+
+\subsection{Facility-Dependent Limitations of Shock-Tube Ignition Delay Data}
+
+A reported shock-tube ignition delay does not, in general, represent homogeneous autoignition at the nominal reflected-shock temperature and pressure, $T_5$ and $p_5$. At longer delay times the recorded marker can instead be shaped by post-shock thermodynamic drift, boundary-layer effects, localized or remote ignition, flame propagation through the test gas, and the specific diagnostic definition used to mark the delay \cite{DavidsonHanson2005,Hanson2013,Hong2009,DryerChaos2008,Martynenko2004,Medvedev2010,Kiverin2020,Baranyshyn2024}. Treating such a delay as a direct probe of homogeneous kinetics at $T_5$, $p_5$ therefore risks attributing a facility or gas-dynamic artifact to an error in the underlying chemical mechanism.
+
+The dominant confound is that the actual post-reflected-shock thermodynamic history departs from the ideal constant-$T_5$, constant-$p_5$ assumption. Incident-shock attenuation, boundary-layer growth, and diaphragm-burst mechanics produce a gradual post-reflected-shock pressure rise, $\mathrm{d}p^*/\mathrm{d}t$, and the associated compression raises the local temperature enough to accelerate temperature-sensitive ignition chemistry; in one H$_2$/O$_2$/Ar analysis, varying the imposed normalized pressure-rise rate from zero to 0.02~ms$^{-1}$ changed the calculated low-temperature ignition delay by more than an order of magnitude \cite{Hong2009}. This sensitivity is compounded by a facility-specific validity window: remote ignition and departures from constant-volume behavior become significant beyond roughly 1--2~ms in some facilities, while a separate hydrogen-air dataset restricts direct comparison to delays under 200--300~$\mu$s without explicit accounting for each facility's construction \cite{Hanson2013,Baranyshyn2024}; neither threshold generalizes across facilities.
+
+Compounding the thermodynamic drift, the ignition process itself is not guaranteed to remain homogeneous across the full temperature range of interest. Above roughly 1100~K, axial and near-wall OH-based delays coincide within measurement error, consistent with volumetric ignition, whereas below roughly 1100--1200~K near-wall ignition precedes axial ignition and imaging studies report a transition to hot-spot-driven ignition \cite{Martynenko2004,Baranyshyn2024}. Below this transition, localized kernels can propagate through the unreacted mixture, so that a pressure or emission marker reflects deflagrative or detonative burnout rather than the local induction time \cite{Hanson2013,Medvedev2010}. Because published delays are defined variously by pressure-rise onset, OH or CH emission onset or peak, ion current, or imaging, and because sensor position (sidewall versus end wall) can itself shift the recorded delay, nominally comparable datasets can encode different physical quantities even before facility-to-facility scatter is considered \cite{DavidsonHanson2005,Martynenko2004}. The net effect is that plausible improvements to gas-phase kinetic parameters can account for factor-level discrepancies but cannot explain the order-of-magnitude scatter observed in the mild-ignition, low-temperature regime, which instead implicates non-gas-phase, facility-dependent effects \cite{DryerChaos2008}.
+
+Quantifying this facility dependence requires a model for the non-ideal pressure history, and two approaches with markedly different data requirements are available. Nativel et al. measured incident-shock attenuation and $\mathrm{d}p^*/\mathrm{d}t$ across four shock tubes of differing inner diameter and derived empirical correlations expressing $\mathrm{d}p^*/\mathrm{d}t$ as a function of only the initial fill pressure, incident-shock Mach number, tube inner diameter, and specific heat ratio of the driven gas \cite{Nativel2020}. Because these parameters are essentially always reported alongside a published ignition delay measurement, the correlation can be applied \emph{post hoc} to interrogate facility effects in existing literature datasets without requiring information beyond what is conventionally published. Grogan and Ihme instead developed StanShock, a quasi-one-dimensional reacting Navier--Stokes solver that resolves the thermoviscous boundary layer, area variation, and driver-insert geometry directly, and reproduces measured pressure rise and incident-shock attenuation to good accuracy \cite{GroganIhme2020}. This higher-fidelity approach, however, requires inputs that are rarely available from a literature source alone, including the full driver and driven section geometry, driver-insert profile where present, wall temperature, and detailed transport data for the boundary-layer closure. Given that the objective here is to screen historical ignition delay data for facility-dependent contamination rather than to reproduce a single well-characterized experiment in detail, the minimum-parameter correlation of Nativel et al. is adopted in this thesis as the practical tool for estimating $\mathrm{d}p^*/\mathrm{d}t$ and its downstream effect on the effective ignition-delay target, while StanShock is noted as the appropriate higher-fidelity alternative when the full facility geometry is documented \cite{Nativel2020,GroganIhme2020}.
+
+The homogeneous constant-pressure ignition simulations are augmented with a prescribed pressure rise, $\mathrm{d}p/\mathrm{d}t$, to represent the non-ideal facility effect discussed above. The species and energy equations solved for each mixture are
+
+\begin{equation}
+\frac{\mathrm{d}Y_i}{\mathrm{d}t} = \frac{W_i \dot{\omega}_i}{\rho}, \qquad i = 1, \dots, N,
+\label{eq:species}
+\end{equation}
+
+\begin{equation}
+c_p \frac{\mathrm{d}T}{\mathrm{d}t} = \frac{1}{\rho}\frac{\mathrm{d}p}{\mathrm{d}t} - \sum_{i=1}^{N} h_i \frac{\mathrm{d}Y_i}{\mathrm{d}t},
+\label{eq:energy}
+\end{equation}
+
+\noindent where $Y_i$, $W_i$, $\dot{\omega}_i$, and $h_i$ are the mass fraction, molecular weight, net molar production rate, and specific enthalpy of species $i$, respectively, and $\rho$ and $c_p$ are the mixture density and specific heat at constant pressure. Equation~\eqref{eq:energy} reduces to the standard constant-pressure energy equation when $\mathrm{d}p/\mathrm{d}t = 0$; the additional term captures the accelerated heat release associated with the isentropic compression of the imposed facility pressure rise. Unlike the treatment in \cite{Nativel2020}, where the linear pressure-rise fit is restricted to the first 2~ms after shock reflection, $\mathrm{d}p/\mathrm{d}t$ is applied for the full duration of the present simulations rather than being switched off after an initial window.
+
+The imposed pressure history is obtained from the fractional pressure-rise rate, $\mathrm{d}p^*/\mathrm{d}t$, via
+
+\begin{equation}
+\frac{\mathrm{d}p}{\mathrm{d}t} = p_5 \left(\frac{\mathrm{d}p^*}{\mathrm{d}t}\right),
+\label{eq:dpdt}
+\end{equation}
+
+\noindent where $\mathrm{d}p^*/\mathrm{d}t$ (in \%/ms) is evaluated using the master correlation of \cite{Nativel2020},
+
+\begin{equation}
+\left[\frac{\mathrm{d}p^*}{\mathrm{d}t}\right]_{\mathrm{corr}} = \exp(-3.55) \, p_1^{-0.04} \, M_1^{3.13} \, \mathrm{ID}^{-1.00} \, \gamma_1^{0.37},
+\label{eq:master_corr}
+\end{equation}
+
+\noindent with $p_1$ the initial fill pressure (Pa), $M_1$ the incident-shock Mach number, $\mathrm{ID}$ the shock-tube inner diameter (m), and $\gamma_1$ the specific heat ratio of the driven gas ahead of the incident shock. Because $M_1$ is not directly reported alongside most literature ignition delay measurements, it is instead recovered iteratively for each case by solving the standard reflected-shock relations to match the reported $T_5$ and $p_5$ at the given initial fill pressure $p_1$. Where the initial driven-gas temperature $T_1$ is not reported, a value of $295$~K is assumed. Equations~\eqref{eq:dpdt} and \eqref{eq:master_corr} together allow $\mathrm{d}p/\mathrm{d}t$ to be estimated from parameters conventionally reported alongside a literature ignition delay measurement, without requiring the facility geometry needed by a resolved gas-dynamic solver such as StanShock \cite{GroganIhme2020}.
+
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{figures/ch3/Martynenko.png}
+\caption{}
+\label{fig:martynenko}
+\end{figure}
